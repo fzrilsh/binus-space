@@ -467,13 +467,18 @@ export function RoomTimeline({
                   onClick={() => onSelectFreeSlot(slot.label)}
                   aria-label={`Book starting at ${slot.label}`}
                   style={{ top: `${topPx}px`, height: `${SLOT_HEIGHT_PX}px` }}
-                  className={`group absolute inset-x-0 flex items-center gap-1.5 px-2.5 text-left text-[12px] font-medium text-text-secondary transition-colors hover:bg-subtle hover:text-primary-dark sm:px-3 ${borderClass}`}
+                  className={`group absolute inset-x-0 flex cursor-pointer items-center gap-1.5 px-2.5 text-left text-[12px] font-medium text-text-secondary transition-colors hover:bg-primary/[0.06] hover:text-primary-dark sm:px-3 ${borderClass}`}
                 >
-                  {slot.isHourBoundary && (
-                    <>
+                  {slot.isHourBoundary ? (
+                    <span className="inline-flex items-center gap-1.5">
                       <PlusIcon size={12} className="shrink-0 text-primary" />
-                      <span>Book {slot.label}</span>
-                    </>
+                      <span className="tabular-nums">Book {slot.label}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <PlusIcon size={12} className="shrink-0 text-primary" />
+                      <span className="tabular-nums">Book {slot.label}</span>
+                    </span>
                   )}
                 </button>
               );
