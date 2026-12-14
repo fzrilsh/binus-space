@@ -5,7 +5,7 @@ BinusSpace is a campus room discovery and booking web application built with Rea
 ## Features
 
 - **User Dashboard (`/`)**: Landing summary powered strictly by live data from `db.json` and browser `localStorage`, displaying real upcoming/past counts, currently available room count, a spotlight card for the nearest upcoming reservation, and quick access to open rooms.
-- **Persistent Collapsible Sidebar & Mobile Navigation**: Left sticky sidebar on desktop and tablet with `Dashboard`, `Rooms`, and `My Bookings` (including a live upcoming booking count badge), minimize/expand toggle persisted in `localStorage`, and hover/focus tooltips when collapsed. Reflows to a clean top bar and 3-item fixed bottom navigation on mobile screens (`< 768px`) with a floating corner count badge.
+- **Persistent Collapsible Sidebar & Mobile Navigation**: Left full-height sidebar on desktop and tablet with `Dashboard`, `Rooms`, and `My Bookings` (including a live upcoming booking count badge), minimize/expand toggle persisted in `localStorage`, and hover/focus tooltips when collapsed. Locked viewport shell (`overflow: hidden` and `overscroll-behavior: none`) with an independent scrollable `#main-content` pane and a docked top bar plus 3-item bottom navigation on mobile screens (`< 768px`).
 - **Room Directory (`/rooms`)**:
   - 300ms debounced search across room name, room code, and building.
   - Combined AND filters for building, minimum seating capacity, and multi-select facilities (`Projector`, `Whiteboard`, `AC`, `PCs`, `Sound system`).
@@ -14,9 +14,9 @@ BinusSpace is a campus room discovery and booking web application built with Rea
   - Clear room cards with real-time today availability status, class/open-hour summary, capacity, hours, and facilities.
 - **Room Detail & Interactive Timeline (`/rooms/:id`)**:
   - Scroll resets to the top when navigating between routes (`ScrollToTop`).
-  - Sticky `Room info` card on the left plus a sticky top Date Navigator, Date Selector, and `"Available windows"` strip above the full-day timeline (`openTime` to `closeTime` in 30-minute slots).
+  - Sticky desktop room header (breadcrumb, room name, and room type badge), sticky `Room info` card on the left, and sticky Date Navigator, Date Selector, and `"Available windows"` strip above the full-day timeline (`openTime` to `closeTime` in 30-minute slots).
   - Date picker and previous/next day navigation bounded strictly to today through 14 days ahead, with an explicit `"Closed"` view for Sundays.
-  - Clicking an open slot or available window pill opens the booking modal with `Start time` pre-filled; clicking `"Book this room"` opens the modal with empty start and end times.
+  - Hourly `:00` slots display `+ Book HH:00` at rest while half-hour `:30` slots reveal `+ Book HH:30` on hover or keyboard focus. Clicking any free slot or available window pill opens the booking modal with `Start time` pre-filled; clicking `"Book this room"` opens the modal with empty start and end times.
   - Smart booking dropdowns filter `Start time` strictly to available slots and dynamically constrain `End time` from `start + 30 min` up to 3 hours max (stopping before the next class or existing booking).
   - Pointer-based drag-and-drop rescheduling (30-minute snap, preserved duration, real-time valid/conflict preview, automatic snapback with error toast on invalid drop) plus an `"Edit time"` modal for keyboard and touch users.
 - **Complete 8-Rule Booking Validation**:
@@ -74,21 +74,24 @@ Every package installed in `package.json` and its exact purpose:
 | `react-dom` | Runtime | Browser DOM renderer for React 19. |
 | `react-router` | Runtime | Client-side routing (`/rooms`, `/rooms/:id`, `/my-bookings`, `404` fallback) and URL query parameter sync (`useSearchParams`). |
 | `@tanstack/react-query` | Runtime | Fetches `/data/db.json` over HTTP via `fetch()`, managing caching, loading states, and retryable error states without importing JSON directly. |
-| `tailwindcss` | Dev / Styling | Utility-first CSS framework mapped 1:1 to `docs/DESIGN.md` design tokens via Tailwind v4 `@theme`. |
+| `tailwindcss` | Dev / Styling | Utility-first CSS framework configured via `@theme` design tokens in `src/index.css`. |
 | `@tailwindcss/vite` | Dev / Build | Official Vite plugin for Tailwind CSS v4 compilation. |
 | `vite` | Dev / Build | Fast development server and production bundler. |
 | `@vitejs/plugin-react` | Dev / Build | Official React Fast Refresh and JSX transform plugin for Vite. |
 | `typescript` | Dev / Types | Strict static typing (`strict`, `noUncheckedIndexedAccess`, zero `any` or `@ts-ignore`). |
+| `@types/node` | Dev / Types | TypeScript type definitions for Node.js configuration files (`vite.config.ts`). |
+| `@types/react` | Dev / Types | TypeScript type definitions for React 19 components, hooks, and JSX. |
+| `@types/react-dom` | Dev / Types | TypeScript type definitions for React DOM APIs. |
 | `oxlint` | Dev / Lint | Fast static linter enforcing React Hooks rules, `no-explicit-any`, and `ban-ts-comment`. |
 | `vitest` | Dev / Test | Unit testing runner for booking validation rules and room filter/URL helpers. |
 | `@testing-library/react`, `@testing-library/jest-dom`, `jsdom` | Dev / Test | DOM testing utilities and jsdom environment for Vitest. |
 
 ## Technical & UX Decisions
 
-1. **Design System Fidelity (`docs/DESIGN.md`)**: Built on the BINUSMAYA LMS color system (`#0090D1` primary blue navigation, `#00527A` active dark blue highlight, `#F3921F`/`#C96E05` accent orange CTAs and vertical gradient highlight card, `#FFFFFF` cards over `#F5F6F8` subtle page canvas, `#E0E0E0` dividers, `#333333`/`#666666`/`#FFFFFF` typography, `#7CB342` success, and `#D93025` alert/error).
+1. **Visual System (`src/index.css`)**: Styled with a blue-and-orange academic palette (`#0090D1` primary navigation, `#00527A` active highlight, `#F3921F`/`#C96E05` primary action CTAs and spotlight gradient, `#FFFFFF` cards over `#F5F6F8` subtle page canvas, `#E0E0E0` dividers, `#333333`/`#666666`/`#FFFFFF` typography, `#7CB342` success, and `#D93025` alert/error).
 2. **UX Heuristics & Accessibility (WCAG 2.2 AA)**:
-   - *Visibility of System Status*: Live availability pills on room cards, current-time indicator line on today's timeline, live duration summary inside the booking modal, and slide-in/slide-out toast feedback.
-   - *Error Prevention & Recovery*: Proactive rule hints (`30 min to 3 hours`, `Max 40 people`), blur/submit-only inline validation synced with `aria-invalid` and `aria-describedby`, disabled `Confirm` when invalid, and destructive confirmation modal focusing the safe `"Keep booking"` action first.
+   - *Visibility of System Status*: Live availability pills on room cards, current-time indicator line on today's timeline, live duration summary inside the booking modal, `:30` hover/focus labels on half-hour slots, and slide-in/slide-out toast feedback.
+   - *Error Prevention & Recovery*: Proactive `Start time` and `End time` dropdown filtering paired with full 8-rule validation in `src/utils/bookingValidation.ts` (verified by Vitest unit tests and timeline drag-and-drop), inline rule hints (`30 min to 3 hours`, room capacity), blur/submit-only validation synced with `aria-invalid` and `aria-describedby`, disabled `Confirm` when invalid, and destructive confirmation modal focusing `"Keep booking"` first.
    - *User Control & Freedom*: Both drag-and-drop and keyboard-accessible `"Edit time"` rescheduling, `Esc` modal dismissal, and one-click `"Clear filters"`.
 3. **Native Platform Primitives**:
    - Modals use native `<dialog>` with `showModal()` for built-in top-layer rendering, inert background, focus containment, `Esc` handling, and `overscroll-behavior: contain`.
@@ -96,7 +99,7 @@ Every package installed in `package.json` and its exact purpose:
 4. **Local-Timezone Calendar Math**: Calendar dates (`YYYY-MM-DD`) are parsed and formatted strictly in local time (`src/utils/dateTime.ts`) rather than `Date.prototype.toISOString()` to avoid UTC off-by-one-day bugs in UTC+7 / non-UTC timezones.
 5. **Strict Runtime Data Validation**: Both `/data/db.json` responses and `localStorage` booking entries pass runtime TypeScript type guards (zero `any` casts) so malformed storage never crashes the UI.
 6. **URL Query Compatibility**: Building filter query parsing accepts both full names (`?building=Building+A`) and shorthand letters (`?building=A`) while keeping serialized URLs concise and shareable.
-7. **Sticky Desktop Navigation & Context**: Both the desktop sidebar and the Room Detail `Room info` card use `position: sticky` so navigation and room metadata stay visible while scrolling through full-day hourly schedules.
+7. **Locked Viewport Shell & Sticky Context**: Root scrolling is locked (`overflow: hidden`, `overscroll-behavior: none`) while `#main-content` scrolls cleanly, keeping the desktop sidebar full-height and docking the Room Detail header, `Room info` card, and schedule controls flush without overscroll blank gaps.
 
 ## Known Limitations
 
@@ -113,8 +116,6 @@ binus-space/
 │   ├── ISSUE_TEMPLATE/bug_report.md
 │   ├── PULL_REQUEST_TEMPLATE.md
 │   └── workflows/ci.yml
-├── docs/
-│   └── DESIGN.md
 ├── public/
 │   ├── data/db.json          # Unmodified source dataset fetched at runtime
 │   └── favicon.svg
