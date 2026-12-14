@@ -14,6 +14,7 @@ import {
   formatFacilityLabel,
   formatLocalDate,
   formatRoomType,
+  isSunday,
   isValidDateString,
 } from '../utils/dateTime';
 
@@ -125,6 +126,17 @@ export function RoomDetailPage() {
 
   const canGoPrev = diffDays(todayStr, selectedDate) > 0;
   const canGoNext = diffDays(todayStr, selectedDate) < 14;
+
+  let nextOpenDate: string | null = null;
+  {
+    let candidate = addDays(selectedDate, 1);
+    while (diffDays(todayStr, candidate) <= 14 && isSunday(candidate)) {
+      candidate = addDays(candidate, 1);
+    }
+    if (diffDays(todayStr, candidate) <= 14) {
+      nextOpenDate = candidate;
+    }
+  }
 
   const openModalEmpty = () => {
     setBookingModalState((prev) => ({ open: true, startTime: '', key: prev.key + 1 }));
@@ -267,6 +279,7 @@ export function RoomDetailPage() {
             }
             onSelectFreeSlot={openModalWithStart}
             onEditBooking={(booking) => setEditingBooking(booking)}
+            onJumpNextOpenDay={nextOpenDate ? () => changeDate(nextOpenDate) : undefined}
           />
         </section>
       </div>

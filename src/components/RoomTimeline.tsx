@@ -31,6 +31,7 @@ interface RoomTimelineProps {
   dateHeader: ReactNode;
   onSelectFreeSlot: (startTime: string) => void;
   onEditBooking: (booking: UserBooking) => void;
+  onJumpNextOpenDay?: () => void;
 }
 
 interface DragState {
@@ -58,6 +59,7 @@ export function RoomTimeline({
   dateHeader,
   onSelectFreeSlot,
   onEditBooking,
+  onJumpNextOpenDay,
 }: RoomTimelineProps) {
   const { bookings, now, updateBookingTime } = useBookings();
   const { showToast } = useToast();
@@ -364,11 +366,22 @@ export function RoomTimeline({
             </div>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {openWindows.length === 0 ? (
-              <span className="text-[13px] text-muted">
-                No open slots remaining for this date.
-              </span>
+              <>
+                <span className="text-[13px] text-muted">
+                  No open slots remaining for this date.
+                </span>
+                {onJumpNextOpenDay && (
+                  <button
+                    type="button"
+                    onClick={onJumpNextOpenDay}
+                    className="rounded-full border border-hairline bg-canvas px-3 py-1 text-[12px] font-semibold text-ink active:bg-surface-card"
+                  >
+                    Jump to next open day
+                  </button>
+                )}
+              </>
             ) : (
               openWindows.map((win) => (
                 <button

@@ -315,3 +315,129 @@ export function getAvailableEndTimes(
   }
   return ends;
 }
+
+export interface RoomTodayAvailability {
+  bookableToday: boolean;
+  availableNow: boolean;
+  pillText: string;
+  tone: 'open' | 'busy' | 'booked' | 'closed';
+  todaySummary: string;
+  nextBookableSlot: string | null;
+}
+
+export function getRoomTodayAvailability(
+  room: Room,
+  schedules: ClassSchedule[],
+  userBookings: UserBooking[],
+  now: Date = new Date()
+): RoomTodayAvailability {
+  const todayStr = formatLocalDate(now);
+  if (isSunday(todayStr)) {
+    return {
+      bookableToday: false,
+      availableNow: false,
+      pillText: 'Closed today',
+      tone: 'closed',
+      todaySummary: 'Closed on Sundays · Open Mon–Sat',
+      nextBookableSlot: null,
+    };
+  }
+
+  const openMinutes = timeToMinutes(room.openTime);
+  const closeMinutes = timeToMinutes(room.closeTime);
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const dayOfWeek = now.getDay();
+
+  const remainingStarts = getAvailableStartTimes(todayStr, room, schedules, userBookings, { now });
+  const nextBookableSlot = remainingStarts[0] ?? null;
+
+  const todayClasses = schedules.filter(
+    (s) => s.roomId === room.id && s.dayOfWeek === dayOfWeek
+  );
+  const todayBookings = userBookings.filter(
+    (b) => b.roomId === room.id && b.date === todayStr
+  );
+
+  const occupied = [
+    ...todayClasses.map((s) => ({
+      start: timeToMinutes(s.start),
+      end: timeToMinutes(s.end),
+      kind: 'class' as const,
+    })),
+    ...todayBookings.map((b) => ({
+      start: timeToMinutes(b.startTime),
+      end: timeToMinutes(b.endTime),
+      kind: 'booking' as const,
+    })),
+  ].sort((a, b) => a.start - b.start);
+
+  const classCountText =
+    todayClasses.length === 0
+      ? 'No classes today'
+      : todayClasses.length === 1
+        ? '1 class today'
+        : `${todayClasses.length} classes today`;
+
+  if (currentMinutes >= closeMinutes) {
+    return {
+      bookableToday: false,
+      availableNow: false,
+      pillText: 'Closed for today',
+      tone: 'closed',
+      todaySummary: 'Closed for today · Book from tomorrow',
+      nextBookableSlot: null,
+    };
+  }
+
+  if (remainingStarts.length === 0) {
+    const nearClosing = currentMinutes >= closeMinutes - MIN_DURATION_MINUTES;
+    return {
+      bookableToday: false,
+      availableNow: false,
+      pillText: nearClosing ? 'Closing soon' : 'Fully booked today',
+      tone: nearClosing ? 'closed' : 'busy',
+      todaySummary: 'No bookable slots left today · Book from tomorrow',
+      nextBookableSlot: null,
+    };
+  }
+
+  const remainingHours = Math.round((remainingStarts.length * 0.5) * 10) / 10;
+  const todaySummary = `${classCountText} · ${remainingHours}h left today`;
+
+  if (currentMinutes < openMinutes) {
+    return {
+      bookableToday: true,
+      availableNow: false,
+      pillText: `Opens ${room.openTime}`,
+      tone: 'closed',
+      todaySummary,
+      nextBookableSlot,
+    };
+  }
+
+  const active = occupied.find(
+    (seg) => currentMinutes >= seg.start && currentMinutes < seg.end
+  );
+  if (active) {
+    return {
+      bookableToday: true,
+      availableNow: false,
+      pillText:
+        active.kind === 'booking'
+          ? `Your booking · Until ${minutesToTime(active.end)}`
+          : `In class · Free ${minutesToTime(active.end)}`,
+      tone: active.kind === 'booking' ? 'booked' : 'busy',
+      todaySummary,
+      nextBookableSlot,
+    };
+  }
+
+  return {
+    bookableToday: true,
+    availableNow: true,
+    pillText: nextBookableSlot ? `Available · Next ${nextBookableSlot}` : 'Available now',
+    tone: 'open',
+    todaySummary,
+    nextBookableSlot,
+  };
+}

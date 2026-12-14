@@ -4,6 +4,7 @@ import {
   formatMoveErrorToast,
   getAvailableEndTimes,
   getAvailableStartTimes,
+  getRoomTodayAvailability,
   validateBooking,
 } from './bookingValidation';
 
@@ -493,5 +494,23 @@ describe('getAvailableStartTimes and getAvailableEndTimes', () => {
     // Starting at 19:00 stops at room closeTime 20:00
     const beforeCloseEnds = getAvailableEndTimes('2026-11-17', '19:00', roomA701, schedules, []);
     expect(beforeCloseEnds).toEqual(['19:30', '20:00']);
+  });
+});
+
+describe('getRoomTodayAvailability', () => {
+  it('marks room closing soon instead of available when no 30-min bookable slots remain today', () => {
+    // 19:44 on Monday Nov 16: roomA701 closes at 20:00 so last 30-min start (19:30) already passed
+    const lateEvening = new Date(2026, 10, 16, 19, 44, 0, 0);
+    const statusClosingSoon = getRoomTodayAvailability(roomA701, schedules, [], lateEvening);
+    expect(statusClosingSoon.bookableToday).toBe(false);
+    expect(statusClosingSoon.availableNow).toBe(false);
+    expect(statusClosingSoon.pillText).toBe('Closing soon');
+
+    // A room closing at 21:00 still has 20:00 and 20:30 bookable at 19:44
+    const auditorium: Room = { ...roomA701, id: 201, openTime: '07:00', closeTime: '21:00' };
+    const statusStillBookable = getRoomTodayAvailability(auditorium, schedules, [], lateEvening);
+    expect(statusStillBookable.bookableToday).toBe(true);
+    expect(statusStillBookable.availableNow).toBe(true);
+    expect(statusStillBookable.pillText).toBe('Available · Next 20:00');
   });
 });

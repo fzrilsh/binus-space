@@ -1,13 +1,7 @@
 import { Link } from 'react-router';
 import type { ClassSchedule, Room, RoomType, UserBooking } from '../types';
-import {
-  formatFacilityLabel,
-  formatLocalDate,
-  formatRoomType,
-  isSunday,
-  minutesToTime,
-  timeToMinutes,
-} from '../utils/dateTime';
+import { getRoomTodayAvailability } from '../utils/bookingValidation';
+import { formatFacilityLabel, formatRoomType } from '../utils/dateTime';
 import { BuildingIcon, ChevronRightIcon, ClockIcon, UsersIcon } from './Icons';
 
 interface RoomCardProps {
@@ -24,107 +18,8 @@ const ROOM_TYPE_DOT: Record<RoomType, string> = {
   auditorium: 'bg-badge-violet',
 };
 
-function getTodayStatusSummary(
-  room: Room,
-  schedules: ClassSchedule[],
-  userBookings: UserBooking[],
-  now: Date
-): {
-  pillText: string;
-  pillTone: 'open' | 'busy' | 'booked' | 'closed';
-  todaySummary: string;
-} {
-  const todayStr = formatLocalDate(now);
-  if (isSunday(todayStr)) {
-    return {
-      pillText: 'Closed today',
-      pillTone: 'closed',
-      todaySummary: 'Closed on Sundays · Open Mon–Sat',
-    };
-  }
-
-  const dayOfWeek = now.getDay();
-  const openMinutes = timeToMinutes(room.openTime);
-  const closeMinutes = timeToMinutes(room.closeTime);
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-  const todayClasses = schedules.filter(
-    (s) => s.roomId === room.id && s.dayOfWeek === dayOfWeek
-  );
-  const todayBookings = userBookings.filter(
-    (b) => b.roomId === room.id && b.date === todayStr
-  );
-
-  const occupied = [
-    ...todayClasses.map((s) => ({
-      start: timeToMinutes(s.start),
-      end: timeToMinutes(s.end),
-      kind: 'class' as const,
-    })),
-    ...todayBookings.map((b) => ({
-      start: timeToMinutes(b.startTime),
-      end: timeToMinutes(b.endTime),
-      kind: 'booking' as const,
-    })),
-  ].sort((a, b) => a.start - b.start);
-
-  const occupiedMinutes = occupied.reduce(
-    (acc, seg) =>
-      acc + Math.max(0, Math.min(closeMinutes, seg.end) - Math.max(openMinutes, seg.start)),
-    0
-  );
-  const freeHours = Math.max(
-    0,
-    Math.round(((closeMinutes - openMinutes - occupiedMinutes) / 60) * 10) / 10
-  );
-  const classCountText =
-    todayClasses.length === 0
-      ? 'No classes today'
-      : todayClasses.length === 1
-        ? '1 class today'
-        : `${todayClasses.length} classes today`;
-  const todaySummary = `${classCountText} · ${freeHours}h open`;
-
-  if (currentMinutes < openMinutes) {
-    return {
-      pillText: `Opens ${room.openTime}`,
-      pillTone: 'closed',
-      todaySummary,
-    };
-  }
-
-  if (currentMinutes >= closeMinutes) {
-    return {
-      pillText: 'Closed for today',
-      pillTone: 'closed',
-      todaySummary: 'Reopens tomorrow',
-    };
-  }
-
-  const active = occupied.find(
-    (seg) => currentMinutes >= seg.start && currentMinutes < seg.end
-  );
-  if (active) {
-    return {
-      pillText:
-        active.kind === 'booking'
-          ? `Your booking · Until ${minutesToTime(active.end)}`
-          : `In class · Free ${minutesToTime(active.end)}`,
-      pillTone: active.kind === 'booking' ? 'booked' : 'busy',
-      todaySummary,
-    };
-  }
-
-  const next = occupied.find((seg) => seg.start > currentMinutes);
-  return {
-    pillText: next ? `Available until ${minutesToTime(next.start)}` : 'Available now',
-    pillTone: 'open',
-    todaySummary,
-  };
-}
-
 export function RoomCard({ room, schedules, userBookings, now }: RoomCardProps) {
-  const { pillText, pillTone, todaySummary } = getTodayStatusSummary(
+  const { pillText, tone, todaySummary } = getRoomTodayAvailability(
     room,
     schedules,
     userBookings,
@@ -132,11 +27,11 @@ export function RoomCard({ room, schedules, userBookings, now }: RoomCardProps) 
   );
 
   const dotClass =
-    pillTone === 'open'
+    tone === 'open'
       ? 'bg-success'
-      : pillTone === 'booked'
+      : tone === 'booked'
         ? 'bg-brand-accent'
-        : pillTone === 'busy'
+        : tone === 'busy'
           ? 'bg-warning'
           : 'bg-muted';
 

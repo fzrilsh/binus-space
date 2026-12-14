@@ -3,15 +3,14 @@ import { Link } from 'react-router';
 import { useCampusData } from '../api/campusData';
 import { BuildingIcon, ChevronRightIcon, ClockIcon, UsersIcon } from '../components/Icons';
 import { useBookings } from '../context/bookingsContext';
-import type { ClassSchedule, Room, RoomType, UserBooking } from '../types';
+import type { Room, RoomType } from '../types';
+import { getRoomTodayAvailability } from '../utils/bookingValidation';
 import {
   formatDisplayDate,
   formatLocalDate,
   formatRoomType,
   formatShortDate,
   isSunday,
-  minutesToTime,
-  timeToMinutes,
 } from '../utils/dateTime';
 
 const TYPE_DOT: Record<RoomType, string> = {
@@ -26,70 +25,6 @@ interface RoomLiveStatus {
   availableNow: boolean;
   label: string;
   tone: 'open' | 'busy' | 'booked' | 'closed';
-}
-
-function computeRoomLiveStatus(
-  room: Room,
-  schedules: ClassSchedule[],
-  userBookings: UserBooking[],
-  now: Date
-): RoomLiveStatus {
-  const todayStr = formatLocalDate(now);
-  if (isSunday(todayStr)) {
-    return { room, availableNow: false, label: 'Closed on Sunday', tone: 'closed' };
-  }
-
-  const openMinutes = timeToMinutes(room.openTime);
-  const closeMinutes = timeToMinutes(room.closeTime);
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-  if (currentMinutes < openMinutes) {
-    return { room, availableNow: false, label: `Opens ${room.openTime}`, tone: 'closed' };
-  }
-  if (currentMinutes >= closeMinutes) {
-    return { room, availableNow: false, label: 'Closed for today', tone: 'closed' };
-  }
-
-  const dayOfWeek = now.getDay();
-  const occupied = [
-    ...schedules
-      .filter((s) => s.roomId === room.id && s.dayOfWeek === dayOfWeek)
-      .map((s) => ({
-        start: timeToMinutes(s.start),
-        end: timeToMinutes(s.end),
-        kind: 'class' as const,
-      })),
-    ...userBookings
-      .filter((b) => b.roomId === room.id && b.date === todayStr)
-      .map((b) => ({
-        start: timeToMinutes(b.startTime),
-        end: timeToMinutes(b.endTime),
-        kind: 'booking' as const,
-      })),
-  ].sort((a, b) => a.start - b.start);
-
-  const active = occupied.find(
-    (seg) => currentMinutes >= seg.start && currentMinutes < seg.end
-  );
-  if (active) {
-    return {
-      room,
-      availableNow: false,
-      label:
-        active.kind === 'booking'
-          ? `Your booking until ${minutesToTime(active.end)}`
-          : `In class until ${minutesToTime(active.end)}`,
-      tone: active.kind === 'booking' ? 'booked' : 'busy',
-    };
-  }
-
-  const next = occupied.find((seg) => seg.start > currentMinutes);
-  return {
-    room,
-    availableNow: true,
-    label: next ? `Free until ${minutesToTime(next.start)}` : `Free until ${room.closeTime}`,
-    tone: 'open',
-  };
 }
 
 export function DashboardPage() {
@@ -111,9 +46,15 @@ export function DashboardPage() {
 
   const roomStatuses = useMemo<RoomLiveStatus[]>(() => {
     if (!data) return [];
-    return data.rooms.map((room) =>
-      computeRoomLiveStatus(room, data.schedules, bookings, now)
-    );
+    return data.rooms.map((room) => {
+      const status = getRoomTodayAvailability(room, data.schedules, bookings, now);
+      return {
+        room,
+        availableNow: status.availableNow,
+        label: status.pillText,
+        tone: status.tone,
+      };
+    });
   }, [data, bookings, now]);
 
   const availableNowCount = useMemo(
