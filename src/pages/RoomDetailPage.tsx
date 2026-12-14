@@ -1,0 +1,300 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { useCampusData } from '../api/campusData';
+import { BookingModal } from '../components/BookingModal';
+import { EditTimeModal } from '../components/EditTimeModal';
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons';
+import { RoomTimeline } from '../components/RoomTimeline';
+import { useBookings } from '../context/bookingsContext';
+import type { RoomType, UserBooking } from '../types';
+import {
+  addDays,
+  diffDays,
+  formatDisplayDate,
+  formatFacilityLabel,
+  formatLocalDate,
+  formatRoomType,
+  isValidDateString,
+} from '../utils/dateTime';
+
+const TYPE_DOT: Record<RoomType, string> = {
+  classroom: 'bg-brand-accent',
+  lab: 'bg-badge-orange',
+  meeting: 'bg-badge-emerald',
+  auditorium: 'bg-badge-violet',
+};
+
+export function RoomDetailPage() {
+  const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data, isLoading, isError, error, refetch } = useCampusData();
+  const { now } = useBookings();
+
+  const todayStr = formatLocalDate(now);
+  const maxDateStr = addDays(todayStr, 14);
+
+  const selectedDate = useMemo(() => {
+    const paramDate = searchParams.get('date');
+    if (paramDate && isValidDateString(paramDate)) {
+      const delta = diffDays(todayStr, paramDate);
+      if (delta >= 0 && delta <= 14) return paramDate;
+    }
+    return todayStr;
+  }, [searchParams, todayStr]);
+
+  const [bookingModalState, setBookingModalState] = useState<{
+    open: boolean;
+    startTime: string;
+    key: number;
+  }>({ open: false, startTime: '', key: 0 });
+  const [editingBooking, setEditingBooking] = useState<UserBooking | null>(null);
+
+  const numericId = Number(id);
+  const room = useMemo(() => {
+    if (!data || Number.isNaN(numericId)) return undefined;
+    return data.rooms.find((r) => r.id === numericId);
+  }, [data, numericId]);
+
+  const changeDate = (nextDate: string) => {
+    if (!isValidDateString(nextDate)) return;
+    const delta = diffDays(todayStr, nextDate);
+    if (delta < 0 || delta > 14) return;
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextDate === todayStr) {
+      nextParams.delete('date');
+    } else {
+      nextParams.set('date', nextDate);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  if (isLoading) {
+    return (
+      <div aria-label="Loading room details" className="space-y-4">
+        <div className="h-8 w-56 animate-pulse rounded-[8px] bg-surface-soft" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="h-[280px] animate-pulse rounded-[12px] bg-surface-soft" />
+          <div className="h-[520px] animate-pulse rounded-[12px] bg-surface-soft" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col items-center justify-center rounded-[12px] border border-hairline bg-canvas px-6 py-14 text-center"
+      >
+        <h1 className="font-display text-[24px] text-ink">
+          Unable to load room
+        </h1>
+        <p className="mt-1 text-[14px] text-muted">
+          {error instanceof Error ? error.message : 'Failed to fetch room details.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-4 h-10 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary active:bg-primary-active"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (!room || !data) {
+    return (
+      <div className="flex min-h-[380px] flex-col items-center justify-center rounded-[12px] border border-hairline bg-surface-soft px-6 py-16 text-center">
+        <p className="font-display text-[36px] text-muted">?</p>
+        <h1 className="mt-2 font-display text-[24px] text-ink sm:text-[26px]">
+          Room not found
+        </h1>
+        <p className="mt-1 text-[14px] text-muted">
+          There is no room with ID {id}.
+        </p>
+        <Link
+          to="/rooms"
+          className="mt-5 inline-flex h-10 items-center rounded-[8px] border border-hairline bg-canvas px-4 text-[14px] font-semibold text-ink no-underline active:bg-surface-card"
+        >
+          Back to rooms
+        </Link>
+      </div>
+    );
+  }
+
+  const canGoPrev = diffDays(todayStr, selectedDate) > 0;
+  const canGoNext = diffDays(todayStr, selectedDate) < 14;
+
+  const openModalEmpty = () => {
+    setBookingModalState((prev) => ({ open: true, startTime: '', key: prev.key + 1 }));
+  };
+
+  const openModalWithStart = (startTime: string) => {
+    setBookingModalState((prev) => ({ open: true, startTime, key: prev.key + 1 }));
+  };
+
+  return (
+    <div>
+      <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 text-[13px] text-muted">
+        <Link to="/rooms" className="text-muted no-underline active:text-ink">
+          Rooms
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-ink">{room.name}</span>
+      </nav>
+
+      <header className="mb-5 flex flex-wrap items-center gap-3">
+        <h1 className="font-display text-[26px] leading-[1.2] text-ink sm:text-[32px]">
+          {room.name}
+        </h1>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface-card px-3 py-0.5 text-[12px] font-medium text-ink">
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${TYPE_DOT[room.type]}`} />
+          <span>{formatRoomType(room.type)}</span>
+        </span>
+      </header>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="self-start rounded-[12px] border border-hairline bg-surface-soft p-5 lg:sticky lg:top-7">
+          <h2 className="text-[15px] font-semibold text-ink">Room info</h2>
+
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] lg:grid-cols-1">
+            <div className="flex flex-col gap-0.5 lg:flex-row lg:justify-between lg:gap-3">
+              <dt className="text-muted">Building</dt>
+              <dd className="font-medium text-ink lg:text-right">
+                {room.building}, Floor {room.floor}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5 lg:flex-row lg:justify-between lg:gap-3">
+              <dt className="text-muted">Type</dt>
+              <dd className="font-medium text-ink lg:text-right">{formatRoomType(room.type)}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5 lg:flex-row lg:justify-between lg:gap-3">
+              <dt className="text-muted">Capacity</dt>
+              <dd className="font-medium text-ink lg:text-right">{room.capacity} people</dd>
+            </div>
+            <div className="flex flex-col gap-0.5 lg:flex-row lg:justify-between lg:gap-3">
+              <dt className="text-muted">Hours</dt>
+              <dd className="tabular-nums text-[13px] font-medium text-ink lg:text-right">
+                {room.openTime}–{room.closeTime}, Mon–Sat
+              </dd>
+            </div>
+            <div className="col-span-2 lg:col-span-1">
+              <dt className="mb-2 text-muted">Facilities</dt>
+              <dd className="flex flex-wrap gap-1.5">
+                {room.facilities.map((facility) => (
+                  <span
+                    key={facility}
+                    className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-[12px] font-medium text-body"
+                  >
+                    {formatFacilityLabel(facility)}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            onClick={openModalEmpty}
+            className="mt-5 h-11 w-full rounded-[8px] bg-primary px-4 text-[14px] font-semibold text-on-primary active:bg-primary-active lg:h-10"
+          >
+            Book this room
+          </button>
+        </aside>
+
+        <section aria-label="Room schedule" className="min-w-0">
+          <RoomTimeline
+            room={room}
+            allRooms={data.rooms}
+            schedules={data.schedules}
+            selectedDate={selectedDate}
+            dateHeader={
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!canGoPrev}
+                    onClick={() => changeDate(addDays(selectedDate, -1))}
+                    aria-label="Previous day"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink active:bg-surface-card disabled:border-hairline-soft disabled:bg-surface-soft disabled:text-muted-soft sm:h-9 sm:w-9"
+                  >
+                    <ChevronLeftIcon size={16} />
+                  </button>
+
+                  <span className="min-w-[175px] text-center text-[14px] font-semibold text-ink sm:min-w-[200px] sm:text-[15px]">
+                    {formatDisplayDate(selectedDate)}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={!canGoNext}
+                    onClick={() => changeDate(addDays(selectedDate, 1))}
+                    aria-label="Next day"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink active:bg-surface-card disabled:border-hairline-soft disabled:bg-surface-soft disabled:text-muted-soft sm:h-9 sm:w-9"
+                  >
+                    <ChevronRightIcon size={16} />
+                  </button>
+
+                  {selectedDate !== todayStr && (
+                    <button
+                      type="button"
+                      onClick={() => changeDate(todayStr)}
+                      className="h-10 rounded-[8px] border border-hairline bg-canvas px-3 text-[13px] font-medium text-ink active:bg-surface-card sm:h-9"
+                    >
+                      Today
+                    </button>
+                  )}
+                </div>
+
+                <div className="w-full sm:w-auto">
+                  <label htmlFor="timeline-date-picker" className="visually-hidden">
+                    Select schedule date
+                  </label>
+                  <input
+                    id="timeline-date-picker"
+                    type="date"
+                    value={selectedDate}
+                    min={todayStr}
+                    max={maxDateStr}
+                    onChange={(e) => {
+                      if (e.target.value) changeDate(e.target.value);
+                    }}
+                    className="tabular-nums h-10 w-full rounded-[8px] border border-hairline bg-canvas px-3 text-[13px] font-medium text-ink sm:h-9 sm:w-auto"
+                  />
+                </div>
+              </div>
+            }
+            onSelectFreeSlot={openModalWithStart}
+            onEditBooking={(booking) => setEditingBooking(booking)}
+          />
+        </section>
+      </div>
+
+      {bookingModalState.open && (
+        <BookingModal
+          key={bookingModalState.key}
+          open={bookingModalState.open}
+          onClose={() => setBookingModalState((prev) => ({ ...prev, open: false }))}
+          room={room}
+          allRooms={data.rooms}
+          schedules={data.schedules}
+          initialDate={selectedDate}
+          initialStartTime={bookingModalState.startTime}
+        />
+      )}
+
+      {editingBooking && (
+        <EditTimeModal
+          key={editingBooking.id}
+          open={Boolean(editingBooking)}
+          onClose={() => setEditingBooking(null)}
+          booking={editingBooking}
+          room={room}
+          allRooms={data.rooms}
+          schedules={data.schedules}
+        />
+      )}
+    </div>
+  );
+}
