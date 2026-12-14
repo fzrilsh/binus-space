@@ -149,9 +149,10 @@ export function BookingModal({
     });
 
     showToast(
-      `${room.name} booked for ${formatToastDate(date)}, ${startTime}–${endTime}`,
+      `${room.name} booked`,
       'success',
-      6500
+      6500,
+      `${formatToastDate(date)} · ${startTime}–${endTime}`
     );
     onClose();
   };

@@ -8,7 +8,7 @@ import {
 import { useBookings } from '../context/bookingsContext';
 import { useToast } from '../context/toastContext';
 import type { ClassSchedule, Room, UserBooking } from '../types';
-import { formatMoveErrorToast, timesOverlap, validateBooking } from '../utils/bookingValidation';
+import { timesOverlap, validateBooking } from '../utils/bookingValidation';
 import {
   formatLocalDate,
   formatToastDate,
@@ -252,12 +252,18 @@ export function RoomTimeline({
           if (check.valid) {
             updateBookingTime(dragState.booking.id, newStart, newEnd);
             showToast(
-              `Booking moved to ${formatToastDate(selectedDate)}, ${newStart}–${newEnd}`,
+              'Booking moved',
               'success',
-              6500
+              6500,
+              `${room.name} · ${formatToastDate(selectedDate)}, ${newStart}–${newEnd}`
             );
           } else {
-            showToast(formatMoveErrorToast(check.firstError ?? ''), 'error', 6500);
+            showToast(
+              "Can't move booking here",
+              'error',
+              6500,
+              check.firstError ?? 'This time slot is unavailable.'
+            );
           }
         }
       }

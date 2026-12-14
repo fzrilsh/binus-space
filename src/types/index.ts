@@ -44,6 +44,7 @@ export interface ToastMessage {
   id: string;
   type: 'success' | 'error';
   message: string;
+  description?: string;
 }
 
 export interface BookingValidationErrors {

@@ -117,9 +117,10 @@ export function EditTimeModal({
 
     updateBookingTime(booking.id, startTime, endTime);
     showToast(
-      `Booking moved to ${formatToastDate(booking.date)}, ${startTime}–${endTime}`,
+      'Booking moved',
       'success',
-      6500
+      6500,
+      `${room.name} · ${formatToastDate(booking.date)}, ${startTime}–${endTime}`
     );
     onClose();
   };

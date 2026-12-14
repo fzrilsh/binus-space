@@ -3,7 +3,12 @@ import type { ToastMessage } from '../types';
 
 export interface ToastContextValue {
   toasts: ToastMessage[];
-  showToast: (message: string, type?: ToastMessage['type'], durationMs?: number) => void;
+  showToast: (
+    message: string,
+    type?: ToastMessage['type'],
+    durationMs?: number,
+    description?: string
+  ) => void;
   dismissToast: (id: string) => void;
 }
 

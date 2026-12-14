@@ -7,6 +7,7 @@ const EXIT_ANIMATION_MS = 180;
 
 interface ToastItemState extends ToastMessage {
   closing: boolean;
+  durationMs: number;
 }
 
 interface ToastTimerEntry {
@@ -93,17 +94,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [startTimer]);
 
   const showToast = useCallback(
-    (message: string, type: ToastMessage['type'] = 'success', durationMs = DEFAULT_DISMISS_MS) => {
+    (
+      message: string,
+      type: ToastMessage['type'] = 'success',
+      durationMs = DEFAULT_DISMISS_MS,
+      description?: string
+    ) => {
       const id = generateToastId();
-      setToasts((prev) => [...prev, { id, type, message, closing: false }]);
-      setAnnouncement(message);
+      setToasts((prev) => [
+        ...prev,
+        { id, type, message, description, closing: false, durationMs },
+      ]);
+      const spoken = description ? `${message}. ${description}` : message;
+      setAnnouncement(spoken);
       startTimer(id, durationMs);
 
       const docWithNotify = document as Document & {
         ariaNotify?: (text: string) => void;
       };
       if (typeof docWithNotify.ariaNotify === 'function') {
-        docWithNotify.ariaNotify(message);
+        docWithNotify.ariaNotify(spoken);
       }
     },
     [startTimer]
@@ -163,7 +173,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         onMouseLeave={resumeTimers}
         onFocus={pauseTimers}
         onBlur={resumeTimers}
-        className="pointer-events-none fixed inset-auto top-3 right-3 left-3 z-50 m-0 flex flex-col gap-2.5 overflow-visible border-0 bg-transparent p-0 sm:top-5 sm:right-5 sm:left-auto sm:w-[380px]"
+        className="toast-region pointer-events-none fixed inset-auto top-3 right-3 left-3 z-50 m-0 flex w-[calc(100vw-24px)] flex-col items-end gap-2.5 overflow-visible border-0 bg-transparent p-0 sm:top-5 sm:right-5 sm:left-auto sm:w-auto"
       >
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} />
@@ -184,66 +194,77 @@ function ToastItem({
 
   return (
     <div
-      className={`pointer-events-auto ${toast.closing ? 'toast-exit' : 'toast-enter'} ${
-        isError
-          ? 'flex items-start justify-between gap-3 rounded-[10px] border border-error bg-canvas px-4 py-3 text-[13px] font-medium text-ink shadow-[0_4px_12px_rgba(0,0,0,0.08)]'
-          : 'flex items-start justify-between gap-3 rounded-[10px] border border-surface-dark-elevated bg-surface-dark px-4 py-3 text-[13px] font-medium text-on-dark shadow-[0_4px_12px_rgba(0,0,0,0.12)]'
-      }`}
+      className={`pointer-events-auto relative w-full overflow-hidden rounded-[12px] border bg-canvas shadow-[0_10px_28px_rgba(16,16,16,0.10),0_2px_6px_rgba(16,16,16,0.04)] sm:w-auto sm:min-w-[330px] sm:max-w-[440px] ${
+        toast.closing ? 'toast-exit' : 'toast-enter'
+      } ${isError ? 'border-error/60' : 'border-hairline'}`}
     >
-      <div className="flex items-start gap-2.5 pt-0.5">
-        {isError ? (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-error"
-          >
-            <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M8 4.8v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="8" cy="11.2" r="0.85" fill="currentColor" />
-          </svg>
-        ) : (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-success"
-          >
-            <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+      <div className="flex items-start gap-3 px-4 py-3.5">
+        <span
+          aria-hidden="true"
+          className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+            isError
+              ? 'border-error/25 bg-surface-soft text-error'
+              : 'border-hairline bg-surface-card text-success'
+          }`}
+        >
+          {isError ? (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M8 4.8v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="8" cy="11.2" r="0.85" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </span>
+
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="text-[13px] font-semibold leading-[1.35] text-ink">
+            {toast.message}
+          </p>
+          {toast.description && (
+            <p className="tabular-nums mt-0.5 text-[12px] leading-[1.4] text-muted">
+              {toast.description}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onDismiss(toast.id)}
+          aria-label="Dismiss notification"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-muted active:bg-surface-card"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
-              d="M5.2 8.2 7.1 10l3.7-3.8"
+              d="M3.5 3.5l7 7M10.5 3.5l-7 7"
               stroke="currentColor"
               strokeWidth="1.5"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
           </svg>
-        )}
-        <span className="leading-[1.45]">{toast.message}</span>
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
-        className={
-          isError
-            ? 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-muted active:bg-surface-card'
-            : 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-on-dark-soft active:bg-surface-dark-elevated'
-        }
+
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-hairline-soft"
       >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M3.5 3.5l7 7M10.5 3.5l-7 7"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
+        <div
+          style={{ animationDuration: `${toast.durationMs}ms` }}
+          className={`toast-progress-bar h-full w-full ${
+            isError ? 'bg-error' : 'bg-ink'
+          }`}
+        />
+      </div>
     </div>
   );
 }

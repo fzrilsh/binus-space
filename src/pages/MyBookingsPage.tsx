@@ -46,9 +46,10 @@ export function MyBookingsPage() {
     const roomLabel = room ? room.name : `Room ${booking.roomId}`;
     setBookingToCancel(null);
     showToast(
-      `Booking cancelled for ${roomLabel}, ${formatToastDate(booking.date)}`,
+      'Booking cancelled',
       'success',
-      6500
+      6500,
+      `${roomLabel} · ${formatToastDate(booking.date)}`
     );
   };
 
