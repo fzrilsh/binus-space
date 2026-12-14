@@ -320,16 +320,16 @@ export function RoomTimeline({
       <div>
         <div
           data-testid="sticky-schedule-header"
-          className="mb-3 bg-canvas lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-2"
+          className="mb-3 bg-subtle lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-2"
         >
           {dateHeader}
         </div>
-        <div className="flex min-h-[340px] flex-col items-center justify-center rounded-[12px] border border-hairline bg-surface-soft px-6 py-12 text-center">
-          <span className="rounded-full border border-hairline bg-canvas px-3 py-1 text-[12px] font-medium text-muted">
+        <div className="flex min-h-[340px] flex-col items-center justify-center rounded-[12px] border border-border bg-surface px-6 py-12 text-center">
+          <span className="rounded-full border border-border bg-subtle px-3 py-1 text-[12px] font-medium text-text-secondary">
             Sunday Schedule
           </span>
-          <p className="mt-3 font-display text-[26px] text-ink">Closed</p>
-          <p className="mt-1.5 max-w-sm text-[14px] text-muted">
+          <p className="mt-3 font-display text-[26px] text-text-primary">Closed</p>
+          <p className="mt-1.5 max-w-sm text-[14px] text-text-secondary">
             This room is closed on Sundays. Select Monday through Saturday to view open slots.
           </p>
         </div>
@@ -347,26 +347,26 @@ export function RoomTimeline({
       {/* Sticky Date Navigator + Date Selector + Available windows */}
       <div
         data-testid="sticky-schedule-header"
-        className="mb-3 space-y-3 bg-canvas lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-3"
+        className="mb-3 space-y-3 bg-subtle lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-2"
       >
         {dateHeader}
 
-        <div className="rounded-[12px] border border-hairline bg-surface-soft p-3.5">
+        <div className="rounded-[12px] border border-border bg-surface p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold text-ink">
+            <span className="text-[13px] font-semibold text-text-primary">
               Available windows (click to book)
             </span>
-            <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-muted">
+            <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-text-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success" />
                 <span>Free</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
                 <span>Class (locked)</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
                 <span>Your booking</span>
               </span>
             </div>
@@ -375,14 +375,14 @@ export function RoomTimeline({
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {openWindows.length === 0 ? (
               <>
-                <span className="text-[13px] text-muted">
+                <span className="text-[13px] text-text-secondary">
                   No open slots remaining for this date.
                 </span>
                 {onJumpNextOpenDay && (
                   <button
                     type="button"
                     onClick={onJumpNextOpenDay}
-                    className="rounded-full border border-hairline bg-canvas px-3 py-1 text-[12px] font-semibold text-ink active:bg-surface-card"
+                    className="rounded-full border border-primary bg-surface px-3 py-1 text-[12px] font-semibold text-primary-dark hover:bg-subtle"
                   >
                     Jump to next open day
                   </button>
@@ -394,9 +394,9 @@ export function RoomTimeline({
                   key={win.startTime}
                   type="button"
                   onClick={() => onSelectFreeSlot(win.startTime)}
-                  className="tabular-nums inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-hairline bg-canvas px-3 py-1 text-[13px] font-medium text-ink active:bg-surface-card"
+                  className="tabular-nums inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-subtle px-3 py-1 text-[13px] font-semibold text-primary-dark transition-colors hover:border-primary hover:bg-surface"
                 >
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success" />
                   <span>
                     {win.startTime}–{win.endTime}
                   </span>
@@ -408,7 +408,7 @@ export function RoomTimeline({
       </div>
 
       {/* Full-height natural schedule timeline */}
-      <div className="rounded-[12px] border border-hairline bg-canvas">
+      <div className="rounded-[12px] border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div className="flex px-3 py-4 sm:px-4">
           <div
             className="relative w-12 shrink-0 select-none sm:w-14"
@@ -422,7 +422,7 @@ export function RoomTimeline({
                   <div
                     key={mins}
                     style={{ top: `${topPx}px` }}
-                    className="tabular-nums absolute right-2 -translate-y-1/2 text-[12px] font-medium text-muted sm:right-3"
+                    className="tabular-nums absolute right-2 -translate-y-1/2 text-[12px] font-medium text-text-secondary sm:right-3"
                   >
                     {minutesToTime(mins)}
                   </div>
@@ -432,7 +432,7 @@ export function RoomTimeline({
           </div>
 
           <div
-            className="relative min-w-0 flex-1 rounded-[8px] border border-hairline bg-canvas"
+            className="relative min-w-0 flex-1 rounded-[8px] border border-border bg-surface"
             style={{ height: `${totalHeightPx}px` }}
           >
             {slotRows.map((slot, index) => {
@@ -441,8 +441,8 @@ export function RoomTimeline({
                 index === 0
                   ? ''
                   : slot.isHourBoundary
-                    ? 'border-t border-hairline'
-                    : 'border-t border-dashed border-hairline-soft';
+                    ? 'border-t border-border'
+                    : 'border-t border-dashed border-border/60';
 
               if (slot.isOccupied || slot.isPastSlot) {
                 return (
@@ -450,7 +450,7 @@ export function RoomTimeline({
                     key={slot.label}
                     style={{ top: `${topPx}px`, height: `${SLOT_HEIGHT_PX}px` }}
                     className={`absolute inset-x-0 ${borderClass} ${
-                      slot.isPastSlot && !slot.isOccupied ? 'bg-surface-soft/80' : ''
+                      slot.isPastSlot && !slot.isOccupied ? 'bg-subtle/90' : ''
                     }`}
                   />
                 );
@@ -463,11 +463,11 @@ export function RoomTimeline({
                   onClick={() => onSelectFreeSlot(slot.label)}
                   aria-label={`Book starting at ${slot.label}`}
                   style={{ top: `${topPx}px`, height: `${SLOT_HEIGHT_PX}px` }}
-                  className={`group absolute inset-x-0 flex items-center gap-1.5 px-2.5 text-left text-[12px] font-medium text-muted active:bg-surface-card sm:px-3 ${borderClass}`}
+                  className={`group absolute inset-x-0 flex items-center gap-1.5 px-2.5 text-left text-[12px] font-medium text-text-secondary transition-colors hover:bg-subtle hover:text-primary-dark sm:px-3 ${borderClass}`}
                 >
                   {slot.isHourBoundary && (
                     <>
-                      <PlusIcon size={12} className="shrink-0 text-muted" />
+                      <PlusIcon size={12} className="shrink-0 text-primary" />
                       <span>Book {slot.label}</span>
                     </>
                   )}
@@ -486,15 +486,15 @@ export function RoomTimeline({
                 <div
                   key={sched.id}
                   style={{ top: `${topPx}px`, height: `${heightPx}px` }}
-                  className="pointer-events-none absolute inset-x-1.5 z-10 flex items-center justify-between gap-2 overflow-hidden rounded-[8px] border border-hairline bg-surface-card px-2.5 py-0.5 sm:px-3"
+                  className="pointer-events-none absolute inset-x-1.5 z-10 flex items-center justify-between gap-2 overflow-hidden rounded-[8px] border border-border border-l-[3px] border-l-accent bg-subtle px-2.5 py-0.5 sm:px-3"
                 >
-                  <div className="min-w-0 truncate text-[13px] font-medium text-body">
+                  <div className="min-w-0 truncate text-[13px] font-semibold text-text-primary">
                     {sched.title}
-                    <span className="tabular-nums ml-2 text-[12px] text-muted">
+                    <span className="tabular-nums ml-2 text-[12px] font-medium text-text-secondary">
                       {sched.start}–{sched.end}
                     </span>
                   </div>
-                  <span className="hidden shrink-0 rounded-full border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-muted sm:inline-block">
+                  <span className="hidden shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-text-secondary sm:inline-block">
                     Class
                   </span>
                 </div>
@@ -517,27 +517,27 @@ export function RoomTimeline({
                   data-testid={`timeline-booking-${booking.id}`}
                   onPointerDown={(e) => startDrag(e, booking)}
                   style={{ top: `${topPx}px`, height: `${heightPx}px` }}
-                  className={`absolute inset-x-1.5 z-20 flex items-center justify-between gap-2 overflow-hidden rounded-[8px] px-2.5 py-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:px-3 ${
+                  className={`absolute inset-x-1.5 z-20 flex items-center justify-between gap-2 overflow-hidden rounded-[8px] px-2.5 py-0.5 shadow-[0_1px_3px_rgba(0,82,122,0.12)] sm:px-3 ${
                     isBeingDragged
-                      ? 'border border-dashed border-muted bg-surface-soft opacity-45'
+                      ? 'border border-dashed border-primary bg-subtle opacity-45'
                       : past
-                        ? 'border border-hairline bg-surface-card text-muted'
-                        : 'touch-none cursor-grab border-[1.5px] border-ink bg-canvas text-ink active:cursor-grabbing'
+                        ? 'border border-border bg-subtle text-text-secondary'
+                        : 'touch-none cursor-grab border-2 border-primary bg-surface text-text-primary active:cursor-grabbing'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                    {!past && <GripVerticalIcon size={14} className="shrink-0 text-muted" />}
+                    {!past && <GripVerticalIcon size={14} className="shrink-0 text-primary" />}
                     {!past && (
                       <span
                         aria-hidden="true"
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-accent"
+                        className="h-2 w-2 shrink-0 rounded-full bg-primary"
                       />
                     )}
                     <div className="min-w-0 truncate text-[13px]">
-                      <span className="font-semibold text-ink">Your booking</span>
-                      <span className="mx-1.5 text-muted">·</span>
-                      <span className="text-body">{booking.purpose}</span>
-                      <span className="tabular-nums ml-2 text-[12px] text-muted">
+                      <span className="font-semibold text-primary-dark">Your booking</span>
+                      <span className="mx-1.5 text-text-secondary">·</span>
+                      <span className="text-text-primary">{booking.purpose}</span>
+                      <span className="tabular-nums ml-2 text-[12px] text-text-secondary">
                         {booking.startTime}–{booking.endTime}
                       </span>
                     </div>
@@ -548,7 +548,7 @@ export function RoomTimeline({
                       type="button"
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onEditBooking(booking)}
-                      className="shrink-0 rounded-[6px] border border-hairline bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink active:bg-surface-card sm:py-1"
+                      className="shrink-0 rounded-[6px] border border-primary bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-primary-dark transition-colors hover:bg-primary hover:text-text-inverse sm:py-1"
                     >
                       Edit time
                     </button>
@@ -567,8 +567,8 @@ export function RoomTimeline({
                 }}
                 className={`pointer-events-none absolute inset-x-1.5 z-30 flex items-center justify-between gap-2 rounded-[8px] border-2 px-3 py-0.5 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ${
                   dragValidation?.valid
-                    ? 'border-ink bg-surface-soft text-ink'
-                    : 'border-error bg-canvas text-ink'
+                    ? 'border-primary bg-subtle text-primary-dark'
+                    : 'border-danger bg-surface text-text-primary'
                 }`}
               >
                 <span className="tabular-nums text-[12px] font-semibold">
@@ -576,7 +576,7 @@ export function RoomTimeline({
                   {minutesToTime(dragState.targetStartMinutes + dragState.durationMinutes)}
                 </span>
                 {dragValidation && !dragValidation.valid && (
-                  <span className="truncate text-[12px] font-semibold text-error-strong">
+                  <span className="truncate text-[12px] font-semibold text-danger">
                     {dragValidation.firstError}
                   </span>
                 )}
@@ -589,8 +589,8 @@ export function RoomTimeline({
                 style={{ top: `${nowOffsetPx}px` }}
                 className="pointer-events-none absolute inset-x-0 z-30 flex items-center"
               >
-                <span className="-ml-1.5 h-2.5 w-2.5 rounded-full bg-brand-accent" />
-                <div className="h-[2px] flex-1 bg-brand-accent" />
+                <span className="-ml-1.5 h-2.5 w-2.5 rounded-full bg-accent" />
+                <div className="h-[2px] flex-1 bg-accent" />
               </div>
             )}
           </div>

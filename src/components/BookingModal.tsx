@@ -201,21 +201,21 @@ export function BookingModal({
     <ModalDialog open={open} onClose={onClose} titleId={titleId} widthClassName="w-full max-w-[490px]">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h1 id={titleId} className="font-display text-[22px] leading-[1.25] text-ink sm:text-[24px]">
+          <h1 id={titleId} className="font-display text-[22px] leading-[1.25] text-text-primary sm:text-[24px]">
             Book {room.name}
           </h1>
-          <p className="mt-1 text-[13px] text-muted">
+          <p className="mt-1 text-[13px] text-text-secondary">
             {room.building} · Up to {room.capacity} people · Open {room.openTime}–{room.closeTime}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden text-[12px] text-muted sm:inline">Esc to close</span>
+          <span className="hidden text-[12px] text-text-secondary sm:inline">Esc to close</span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close booking form"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-body active:bg-surface-card"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-text-secondary hover:bg-subtle"
           >
             <CloseIcon size={15} />
           </button>
@@ -226,19 +226,19 @@ export function BookingModal({
         <div
           className={`mb-4 rounded-[10px] border px-3.5 py-2.5 text-[13px] font-medium ${
             hasTimeIssue
-              ? 'border-error bg-canvas text-ink'
-              : 'border-hairline bg-surface-card text-ink'
+              ? 'border-danger bg-surface text-text-primary'
+              : 'border-primary bg-subtle text-primary-dark'
           }`}
         >
           <span>{formatShortDate(date)}</span>
-          <span className="mx-1.5 text-muted">·</span>
+          <span className="mx-1.5 text-text-secondary">·</span>
           <span className="tabular-nums font-semibold">
             {startTime}–{endTime}
           </span>
           {durationLabel && (
             <>
-              <span className="mx-1.5 text-muted">·</span>
-              <span className="text-body">{durationLabel}</span>
+              <span className="mx-1.5 text-text-secondary">·</span>
+              <span>{durationLabel}</span>
             </>
           )}
         </div>
@@ -246,10 +246,10 @@ export function BookingModal({
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div>
-          <label htmlFor="booking-date" className="mb-1 block text-[13px] font-semibold text-ink">
+          <label htmlFor="booking-date" className="mb-1 block text-[13px] font-semibold text-text-primary">
             Date
           </label>
-          <p className="mb-1.5 text-[12px] text-muted">
+          <p className="mb-1.5 text-[12px] text-text-secondary">
             Monday to Saturday, up to 14 days ahead
           </p>
           <input
@@ -264,8 +264,8 @@ export function BookingModal({
             aria-describedby={showDateError ? 'booking-date-error' : undefined}
             onChange={(e) => handleDateChange(e.target.value)}
             onBlur={() => setTouched((prev) => ({ ...prev, date: true }))}
-            className={`h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink sm:h-10 ${
-              showDateError ? 'border-error' : 'border-hairline'
+            className={`h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary sm:h-10 ${
+              showDateError ? 'border-danger' : 'border-border'
             }`}
           />
           {showDateError && (
@@ -275,14 +275,14 @@ export function BookingModal({
 
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold text-ink">Time slot</span>
-            <span className="text-[12px] text-muted">Available slots · Max 3 hours</span>
+            <span className="text-[13px] font-semibold text-text-primary">Time slot</span>
+            <span className="text-[12px] text-text-secondary">Available slots · Max 3 hours</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label
                 htmlFor="booking-start"
-                className="mb-1 block text-[12px] font-medium text-body"
+                className="mb-1 block text-[12px] font-medium text-text-secondary"
               >
                 Start time
               </label>
@@ -301,8 +301,8 @@ export function BookingModal({
                 }
                 onChange={(e) => handleStartChange(e.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, startTime: true }))}
-                className={`tabular-nums h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink disabled:bg-surface-soft disabled:text-muted sm:h-10 ${
-                  showStartError || showTimeBannerError ? 'border-error' : 'border-hairline'
+                className={`tabular-nums h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary disabled:bg-subtle disabled:text-text-secondary sm:h-10 ${
+                  showStartError || showTimeBannerError ? 'border-danger' : 'border-border'
                 }`}
               >
                 <option value="">
@@ -322,7 +322,7 @@ export function BookingModal({
             <div>
               <label
                 htmlFor="booking-end"
-                className="mb-1 block text-[12px] font-medium text-body"
+                className="mb-1 block text-[12px] font-medium text-text-secondary"
               >
                 End time
               </label>
@@ -345,8 +345,8 @@ export function BookingModal({
                   setTouched((prev) => ({ ...prev, endTime: true }));
                 }}
                 onBlur={() => setTouched((prev) => ({ ...prev, endTime: true }))}
-                className={`tabular-nums h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink disabled:bg-surface-soft disabled:text-muted sm:h-10 ${
-                  showEndError || showTimeBannerError ? 'border-error' : 'border-hairline'
+                className={`tabular-nums h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary disabled:bg-subtle disabled:text-text-secondary sm:h-10 ${
+                  showEndError || showTimeBannerError ? 'border-danger' : 'border-border'
                 }`}
               >
                 <option value="">
@@ -371,10 +371,10 @@ export function BookingModal({
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label htmlFor="booking-attendees" className="text-[13px] font-semibold text-ink">
+            <label htmlFor="booking-attendees" className="text-[13px] font-semibold text-text-primary">
               Attendees
             </label>
-            <span className="text-[12px] text-muted">Max {room.capacity} people</span>
+            <span className="text-[12px] text-text-secondary">Max {room.capacity} people</span>
           </div>
           <input
             ref={attendeesRef}
@@ -392,8 +392,8 @@ export function BookingModal({
               setFocusedField(null);
               setTouched((prev) => ({ ...prev, attendees: true }));
             }}
-            className={`h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink placeholder:text-muted sm:h-10 ${
-              showAttendeesError ? 'border-error' : 'border-hairline'
+            className={`h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-secondary sm:h-10 ${
+              showAttendeesError ? 'border-danger' : 'border-border'
             }`}
           />
           {showAttendeesError && (
@@ -403,10 +403,10 @@ export function BookingModal({
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label htmlFor="booking-purpose" className="text-[13px] font-semibold text-ink">
+            <label htmlFor="booking-purpose" className="text-[13px] font-semibold text-text-primary">
               Purpose
             </label>
-            <span className="tabular-nums text-[12px] text-muted">{purposeLength}/100</span>
+            <span className="tabular-nums text-[12px] text-text-secondary">{purposeLength}/100</span>
           </div>
           <input
             ref={purposeRef}
@@ -423,8 +423,8 @@ export function BookingModal({
               setFocusedField(null);
               setTouched((prev) => ({ ...prev, purpose: true }));
             }}
-            className={`h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink placeholder:text-muted sm:h-10 ${
-              showPurposeError ? 'border-error' : 'border-hairline'
+            className={`h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-secondary sm:h-10 ${
+              showPurposeError ? 'border-danger' : 'border-border'
             }`}
           />
           {showPurposeError && (
@@ -432,18 +432,18 @@ export function BookingModal({
           )}
         </div>
 
-        <div className="mt-2 flex items-center justify-end gap-2.5 border-t border-hairline pt-4">
+        <div className="mt-2 flex items-center justify-end gap-2.5 border-t border-border pt-4">
           <button
             type="button"
             onClick={onClose}
-            className="h-11 rounded-[8px] border border-hairline bg-canvas px-4 text-[14px] font-semibold text-ink active:bg-surface-card sm:h-10"
+            className="h-11 rounded-[8px] border border-border bg-surface px-4 text-[14px] font-semibold text-text-primary hover:bg-subtle sm:h-10"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!validation.valid}
-            className="h-11 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary active:bg-primary-active disabled:bg-primary-disabled disabled:text-muted sm:h-10"
+            className="h-11 rounded-[8px] bg-accent px-5 text-[14px] font-semibold text-text-inverse transition-colors hover:bg-accent-dark disabled:bg-border disabled:text-text-secondary sm:h-10"
           >
             Confirm
           </button>
@@ -456,8 +456,8 @@ export function BookingModal({
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-ink">
-      <AlertCircleIcon size={14} className="shrink-0 text-error" />
+    <p id={id} className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-danger">
+      <AlertCircleIcon size={14} className="shrink-0 text-danger" />
       <span>{message}</span>
     </p>
   );

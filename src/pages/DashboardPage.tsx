@@ -14,10 +14,10 @@ import {
 } from '../utils/dateTime';
 
 const TYPE_DOT: Record<RoomType, string> = {
-  classroom: 'bg-brand-accent',
-  lab: 'bg-badge-orange',
-  meeting: 'bg-badge-emerald',
-  auditorium: 'bg-badge-violet',
+  classroom: 'bg-primary',
+  lab: 'bg-accent',
+  meeting: 'bg-success',
+  auditorium: 'bg-primary-dark',
 };
 
 interface RoomLiveStatus {
@@ -78,15 +78,17 @@ export function DashboardPage() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[13px] font-medium text-muted">{formatDisplayDate(todayStr)}</p>
-          <h1 className="mt-1 font-display text-[26px] leading-[1.2] text-ink sm:text-[32px]">
+          <p className="text-[13px] font-medium text-text-secondary">
+            {formatDisplayDate(todayStr)}
+          </p>
+          <h1 className="mt-1 font-display text-[26px] leading-[1.2] text-text-primary sm:text-[32px]">
             Dashboard
           </h1>
         </div>
 
         <Link
           to="/rooms"
-          className="inline-flex h-11 items-center rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary no-underline active:bg-primary-active sm:h-10"
+          className="inline-flex h-11 items-center rounded-[8px] bg-accent px-5 text-[14px] font-semibold text-text-inverse no-underline shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-colors hover:bg-accent-dark active:bg-accent-dark sm:h-10"
         >
           Book a room
         </Link>
@@ -96,13 +98,13 @@ export function DashboardPage() {
       <section aria-label="Booking overview" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <Link
           to="/my-bookings"
-          className="rounded-[12px] border border-hairline bg-surface-soft p-4 text-ink no-underline active:bg-surface-card"
+          className="rounded-[12px] border border-border border-t-[3px] border-t-primary bg-surface p-4 text-text-primary no-underline transition-colors hover:border-primary"
         >
-          <p className="text-[13px] font-medium text-muted">Upcoming bookings</p>
-          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-ink">
+          <p className="text-[13px] font-medium text-text-secondary">Upcoming bookings</p>
+          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-primary-dark">
             {upcomingBookings.length}
           </p>
-          <p className="mt-2 text-[12px] text-muted">
+          <p className="mt-2 text-[12px] text-text-secondary">
             {nextBooking
               ? `Next: ${formatShortDate(nextBooking.date)}, ${nextBooking.startTime}`
               : 'No active reservations'}
@@ -111,13 +113,13 @@ export function DashboardPage() {
 
         <Link
           to="/rooms"
-          className="rounded-[12px] border border-hairline bg-surface-soft p-4 text-ink no-underline active:bg-surface-card"
+          className="rounded-[12px] border border-border border-t-[3px] border-t-success bg-surface p-4 text-text-primary no-underline transition-colors hover:border-primary"
         >
-          <p className="text-[13px] font-medium text-muted">Available right now</p>
-          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-ink">
+          <p className="text-[13px] font-medium text-text-secondary">Available right now</p>
+          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-primary-dark">
             {isLoading ? '–' : sunday ? 'Closed' : `${availableNowCount} / ${data?.rooms.length ?? 0}`}
           </p>
-          <p className="mt-2 text-[12px] text-muted">
+          <p className="mt-2 text-[12px] text-text-secondary">
             {sunday
               ? 'Campus rooms reopen Monday'
               : 'Live status from weekly schedules'}
@@ -126,29 +128,29 @@ export function DashboardPage() {
 
         <Link
           to="/my-bookings"
-          className="rounded-[12px] border border-hairline bg-surface-soft p-4 text-ink no-underline active:bg-surface-card"
+          className="rounded-[12px] border border-border border-t-[3px] border-t-primary-dark bg-surface p-4 text-text-primary no-underline transition-colors hover:border-primary"
         >
-          <p className="text-[13px] font-medium text-muted">Past bookings</p>
-          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-ink">
+          <p className="text-[13px] font-medium text-text-secondary">Past bookings</p>
+          <p className="tabular-nums mt-1.5 font-display text-[28px] leading-none text-primary-dark">
             {pastBookings.length}
           </p>
-          <p className="mt-2 text-[12px] text-muted">Saved in this browser</p>
+          <p className="mt-2 text-[12px] text-text-secondary">Saved in this browser</p>
         </Link>
       </section>
 
       {isError && (
         <div
           role="alert"
-          className="mb-6 flex flex-col items-center justify-center rounded-[12px] border border-hairline bg-canvas px-6 py-10 text-center"
+          className="mb-6 flex flex-col items-center justify-center rounded-[12px] border border-border bg-surface px-6 py-10 text-center"
         >
-          <h2 className="text-[17px] font-semibold text-ink">Unable to load campus rooms</h2>
-          <p className="mt-1 text-[14px] text-muted">
+          <h2 className="text-[17px] font-semibold text-text-primary">Unable to load campus rooms</h2>
+          <p className="mt-1 text-[14px] text-text-secondary">
             {error instanceof Error ? error.message : 'Something went wrong while fetching room data.'}
           </p>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-4 h-10 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary active:bg-primary-active"
+            className="mt-4 h-10 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-text-inverse hover:bg-primary-dark"
           >
             Retry
           </button>
@@ -159,27 +161,27 @@ export function DashboardPage() {
         {/* Left: User's next booking & upcoming schedule */}
         <section
           aria-label="Your upcoming schedule"
-          className="rounded-[12px] border border-hairline bg-canvas p-5"
+          className="rounded-[12px] border border-border bg-surface p-5"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-[16px] font-semibold text-ink">Your upcoming schedule</h2>
+            <h2 className="text-[16px] font-semibold text-text-primary">Your upcoming schedule</h2>
             <Link
               to="/my-bookings"
-              className="text-[13px] font-medium text-muted underline underline-offset-4 active:text-ink"
+              className="text-[13px] font-semibold text-primary-dark underline underline-offset-4 hover:text-primary"
             >
               Manage all
             </Link>
           </div>
 
           {!nextBooking ? (
-            <div className="flex flex-col items-center justify-center rounded-[10px] border border-hairline bg-surface-soft px-5 py-10 text-center">
-              <p className="text-[15px] font-semibold text-ink">No upcoming bookings yet.</p>
-              <p className="mt-1 max-w-sm text-[13px] text-muted">
+            <div className="flex flex-col items-center justify-center rounded-[10px] border border-border bg-subtle px-5 py-10 text-center">
+              <p className="text-[15px] font-semibold text-text-primary">No upcoming bookings yet.</p>
+              <p className="mt-1 max-w-sm text-[13px] text-text-secondary">
                 Browse campus rooms to check weekly class schedules and book an open time slot.
               </p>
               <Link
                 to="/rooms"
-                className="mt-4 inline-flex h-10 items-center rounded-[8px] border border-hairline bg-canvas px-4 text-[13px] font-semibold text-ink no-underline active:bg-surface-card"
+                className="mt-4 inline-flex h-10 items-center rounded-[8px] bg-accent px-4 text-[13px] font-semibold text-text-inverse no-underline hover:bg-accent-dark"
               >
                 Browse rooms
               </Link>
@@ -193,26 +195,28 @@ export function DashboardPage() {
                   nextBooking.attendees === 1 ? '1 person' : `${nextBooking.attendees} people`;
 
                 return (
-                  <div className="rounded-[10px] border-[1.5px] border-ink bg-canvas p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                  <div className="bg-binus-gradient rounded-[12px] p-5 text-text-inverse shadow-[0_6px_18px_rgba(201,110,5,0.22)]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface-card px-2.5 py-0.5 text-[12px] font-semibold text-ink">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-accent-dark">
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-brand-accent"
+                          className="h-1.5 w-1.5 rounded-full bg-accent"
                         />
                         <span>Next booking</span>
                       </span>
-                      <span className="tabular-nums text-[13px] font-semibold text-ink">
+                      <span className="tabular-nums text-[13px] font-semibold text-text-inverse">
                         {formatShortDate(nextBooking.date)} · {nextBooking.startTime}–
                         {nextBooking.endTime}
                       </span>
                     </div>
 
-                    <h3 className="mt-3 text-[18px] font-semibold text-ink">{nextRoomName}</h3>
-                    <p className="mt-1 text-[14px] text-body">{nextBooking.purpose}</p>
+                    <h3 className="mt-3 text-[19px] font-semibold text-text-inverse">
+                      {nextRoomName}
+                    </h3>
+                    <p className="mt-1 text-[14px] text-text-inverse/95">{nextBooking.purpose}</p>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-hairline-soft pt-3">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/25 pt-3.5">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-text-inverse/90">
                         {nextRoom && (
                           <span className="inline-flex items-center gap-1.5">
                             <BuildingIcon size={14} />
@@ -229,7 +233,7 @@ export function DashboardPage() {
 
                       <Link
                         to={`/rooms/${nextBooking.roomId}?date=${nextBooking.date}`}
-                        className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-hairline bg-surface-soft px-3 text-[13px] font-semibold text-ink no-underline active:bg-surface-card"
+                        className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-surface px-3.5 text-[13px] font-semibold text-primary-dark no-underline shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:bg-subtle"
                       >
                         <span>Open schedule</span>
                         <ChevronRightIcon size={14} />
@@ -241,10 +245,10 @@ export function DashboardPage() {
 
               {followingBookings.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[12px] font-semibold tracking-[0.03em] text-muted uppercase">
+                  <p className="mb-2 text-[12px] font-semibold tracking-[0.03em] text-text-secondary uppercase">
                     Coming up next
                   </p>
-                  <ul className="divide-y divide-hairline rounded-[10px] border border-hairline bg-surface-soft">
+                  <ul className="divide-y divide-border rounded-[10px] border border-border bg-subtle">
                     {followingBookings.map((booking) => {
                       const room = roomsById.get(booking.roomId);
                       const roomName = room ? room.name : `Room ${booking.roomId}`;
@@ -252,14 +256,14 @@ export function DashboardPage() {
                         <li key={booking.id}>
                           <Link
                             to={`/rooms/${booking.roomId}?date=${booking.date}`}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 text-[13px] text-ink no-underline active:bg-surface-card"
+                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 text-[13px] text-text-primary no-underline transition-colors hover:bg-surface"
                           >
                             <div className="min-w-0">
-                              <span className="font-semibold">{roomName}</span>
-                              <span className="mx-1.5 text-muted">·</span>
-                              <span className="text-body">{booking.purpose}</span>
+                              <span className="font-semibold text-primary-dark">{roomName}</span>
+                              <span className="mx-1.5 text-text-secondary">·</span>
+                              <span className="text-text-primary">{booking.purpose}</span>
                             </div>
-                            <span className="tabular-nums shrink-0 text-[12px] font-medium text-muted">
+                            <span className="tabular-nums shrink-0 text-[12px] font-medium text-text-secondary">
                               {formatShortDate(booking.date)}, {booking.startTime}–{booking.endTime}
                             </span>
                           </Link>
@@ -276,15 +280,15 @@ export function DashboardPage() {
         {/* Right: Quick access rooms */}
         <section
           aria-label="Quick access rooms"
-          className="rounded-[12px] border border-hairline bg-canvas p-5"
+          className="rounded-[12px] border border-border bg-surface p-5"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-[16px] font-semibold text-ink">
+            <h2 className="text-[16px] font-semibold text-text-primary">
               {availableNowCount > 0 ? 'Rooms available now' : 'Campus rooms'}
             </h2>
             <Link
               to="/rooms"
-              className="text-[13px] font-medium text-muted underline underline-offset-4 active:text-ink"
+              className="text-[13px] font-semibold text-primary-dark underline underline-offset-4 hover:text-primary"
             >
               View all ({data?.rooms.length ?? 0})
             </Link>
@@ -295,7 +299,7 @@ export function DashboardPage() {
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-[74px] animate-pulse rounded-[10px] border border-hairline bg-surface-soft"
+                  className="h-[74px] animate-pulse rounded-[10px] border border-border bg-subtle"
                 />
               ))}
             </div>
@@ -306,21 +310,23 @@ export function DashboardPage() {
                   tone === 'open'
                     ? 'bg-success'
                     : tone === 'booked'
-                      ? 'bg-brand-accent'
+                      ? 'bg-primary'
                       : tone === 'busy'
-                        ? 'bg-warning'
-                        : 'bg-muted';
+                        ? 'bg-accent'
+                        : 'bg-text-secondary';
 
                 return (
                   <li key={room.id}>
                     <Link
                       to={`/rooms/${room.id}`}
-                      className="flex items-center justify-between gap-3 rounded-[10px] border border-hairline bg-surface-soft px-3.5 py-3 text-ink no-underline active:bg-surface-card"
+                      className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-subtle px-3.5 py-3 text-text-primary no-underline transition-colors hover:border-primary hover:bg-surface"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[14px] font-semibold text-ink">{room.name}</span>
-                          <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-body">
+                          <span className="text-[14px] font-semibold text-text-primary">
+                            {room.name}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-text-secondary">
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 rounded-full ${TYPE_DOT[room.type]}`}
@@ -328,7 +334,7 @@ export function DashboardPage() {
                             <span>{formatRoomType(room.type)}</span>
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-text-secondary">
                           <span>
                             {room.building}, Floor {room.floor}
                           </span>
@@ -343,14 +349,14 @@ export function DashboardPage() {
                       </div>
 
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-[12px] font-medium text-ink">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[12px] font-medium text-text-primary">
                           <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
                           <span className="hidden sm:inline">{label}</span>
                           <span className="sm:hidden">
                             {tone === 'open' ? 'Free' : tone === 'closed' ? 'Closed' : 'Busy'}
                           </span>
                         </span>
-                        <ChevronRightIcon size={15} className="text-muted" />
+                        <ChevronRightIcon size={15} className="text-primary-dark" />
                       </div>
                     </Link>
                   </li>

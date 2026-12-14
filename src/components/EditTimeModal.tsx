@@ -129,10 +129,10 @@ export function EditTimeModal({
     <ModalDialog open={open} onClose={onClose} titleId={titleId} widthClassName="w-full max-w-[440px]">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h1 id={titleId} className="font-display text-[22px] leading-[1.25] text-ink">
+          <h1 id={titleId} className="font-display text-[22px] leading-[1.25] text-text-primary">
             Edit booking time
           </h1>
-          <p className="mt-1 text-[13px] text-muted">
+          <p className="mt-1 text-[13px] text-text-secondary">
             {room.name} · {formatShortDate(booking.date)} · {booking.purpose}
           </p>
         </div>
@@ -141,7 +141,7 @@ export function EditTimeModal({
           type="button"
           onClick={onClose}
           aria-label="Close edit time modal"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-body active:bg-surface-card"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-surface text-text-secondary hover:bg-subtle"
         >
           <CloseIcon size={15} />
         </button>
@@ -152,7 +152,7 @@ export function EditTimeModal({
           <div>
             <label
               htmlFor="edit-start-time"
-              className="mb-1.5 block text-[13px] font-semibold text-ink"
+              className="mb-1.5 block text-[13px] font-semibold text-text-primary"
             >
               Start time
             </label>
@@ -163,8 +163,8 @@ export function EditTimeModal({
               aria-invalid={errorMessage ? 'true' : 'false'}
               aria-describedby={errorMessage ? 'edit-time-error' : undefined}
               onChange={(e) => handleStartChange(e.target.value)}
-              className={`tabular-nums h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink sm:h-10 ${
-                errorMessage ? 'border-error' : 'border-hairline'
+              className={`tabular-nums h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary sm:h-10 ${
+                errorMessage ? 'border-danger' : 'border-border'
               }`}
             >
               {availableStartOptions.map((slot) => (
@@ -178,7 +178,7 @@ export function EditTimeModal({
           <div>
             <label
               htmlFor="edit-end-time"
-              className="mb-1.5 block text-[13px] font-semibold text-ink"
+              className="mb-1.5 block text-[13px] font-semibold text-text-primary"
             >
               End time
             </label>
@@ -188,8 +188,8 @@ export function EditTimeModal({
               aria-invalid={errorMessage ? 'true' : 'false'}
               aria-describedby={errorMessage ? 'edit-time-error' : undefined}
               onChange={(e) => setEndTime(e.target.value)}
-              className={`tabular-nums h-11 w-full rounded-[8px] border bg-canvas px-3 text-[14px] text-ink sm:h-10 ${
-                errorMessage ? 'border-error' : 'border-hairline'
+              className={`tabular-nums h-11 w-full rounded-[8px] border bg-surface px-3 text-[14px] text-text-primary sm:h-10 ${
+                errorMessage ? 'border-danger' : 'border-border'
               }`}
             >
               {availableEndOptions.map((slot) => (
@@ -202,24 +202,24 @@ export function EditTimeModal({
         </div>
 
         {errorMessage && (
-          <p id="edit-time-error" className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
-            <AlertCircleIcon size={14} className="shrink-0 text-error" />
+          <p id="edit-time-error" className="flex items-center gap-1.5 text-[13px] font-medium text-danger">
+            <AlertCircleIcon size={14} className="shrink-0 text-danger" />
             <span>{errorMessage}</span>
           </p>
         )}
 
-        <div className="mt-1 flex items-center justify-end gap-2.5 border-t border-hairline pt-4">
+        <div className="mt-1 flex items-center justify-end gap-2.5 border-t border-border pt-4">
           <button
             type="button"
             onClick={onClose}
-            className="h-11 rounded-[8px] border border-hairline bg-canvas px-4 text-[14px] font-semibold text-ink active:bg-surface-card sm:h-10"
+            className="h-11 rounded-[8px] border border-border bg-surface px-4 text-[14px] font-semibold text-text-primary hover:bg-subtle sm:h-10"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!validation.valid || isUnchanged}
-            className="h-11 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary active:bg-primary-active disabled:bg-primary-disabled disabled:text-muted sm:h-10"
+            className="h-11 rounded-[8px] bg-accent px-5 text-[14px] font-semibold text-text-inverse transition-colors hover:bg-accent-dark disabled:bg-border disabled:text-text-secondary sm:h-10"
           >
             Save changes
           </button>

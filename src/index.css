@@ -1,50 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #111111;
-  --color-primary-active: #242424;
-  --color-primary-disabled: #e5e7eb;
-  --color-ink: #111111;
-  --color-body: #374151;
-  --color-muted: #6b7280;
-  --color-muted-soft: #898989;
-  --color-hairline: #e5e7eb;
-  --color-hairline-soft: #f3f4f6;
-  --color-canvas: #ffffff;
-  --color-surface-soft: #f8f9fa;
-  --color-surface-card: #f5f5f5;
-  --color-surface-strong: #e5e7eb;
-  --color-surface-dark: #101010;
-  --color-surface-dark-elevated: #1a1a1a;
-  --color-on-primary: #ffffff;
-  --color-on-dark: #ffffff;
-  --color-on-dark-soft: #a1a1aa;
-  --color-brand-accent: #3b82f6;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-  --color-error-strong: #b91c1c;
-  --color-badge-orange: #fb923c;
-  --color-badge-pink: #ec4899;
-  --color-badge-violet: #8b5cf6;
-  --color-badge-emerald: #34d399;
+  --color-primary: #0090D1;
+  --color-primary-dark: #00527A;
+  --color-accent: #F3921F;
+  --color-accent-dark: #C96E05;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F5F6F8;
+  --color-border: #E0E0E0;
+  --color-text-primary: #333333;
+  --color-text-secondary: #666666;
+  --color-text-inverse: #FFFFFF;
+  --color-danger: #D93025;
+  --color-success: #7CB342;
 
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
 }
 
 @layer base {
   :root {
     color-scheme: light;
+    --color-primary: #0090D1;
+    --color-primary-dark: #00527A;
+    --color-accent: #F3921F;
+    --color-accent-dark: #C96E05;
+    --gradient-activity-card: linear-gradient(180deg, #F3921F 0%, #C96E05 100%);
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F5F6F8;
+    --border-default: #E0E0E0;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-inverse: #FFFFFF;
+    --status-danger: #D93025;
+    --status-success: #7CB342;
+
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--color-canvas);
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -52,8 +45,8 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
@@ -79,7 +72,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-primary-dark);
     outline-offset: 2px;
   }
 
@@ -87,11 +80,11 @@
     overscroll-behavior: contain;
     margin: auto;
     padding: 0;
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-xl);
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
-    box-shadow: 0 12px 32px rgba(16, 16, 16, 0.14);
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px rgba(0, 82, 122, 0.16);
     max-width: calc(100vw - 24px);
     max-height: 90dvh;
     overflow-y: auto;
@@ -100,14 +93,18 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: rgba(16, 16, 16, 0.45);
+    background: rgba(0, 82, 122, 0.36);
   }
+}
+
+.bg-binus-gradient {
+  background: var(--gradient-activity-card);
 }
 
 .font-display {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .tabular-nums {

@@ -71,7 +71,7 @@ export function ModalDialog({
       onPointerUp={handlePointerUp}
       className={widthClassName}
     >
-      <div className="bg-canvas p-6 text-ink">{children}</div>
+      <div className="bg-surface p-6 text-text-primary">{children}</div>
     </dialog>
   );
 }

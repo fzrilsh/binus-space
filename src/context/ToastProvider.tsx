@@ -194,17 +194,17 @@ function ToastItem({
 
   return (
     <div
-      className={`pointer-events-auto relative w-full overflow-hidden rounded-[12px] border bg-canvas shadow-[0_10px_28px_rgba(16,16,16,0.10),0_2px_6px_rgba(16,16,16,0.04)] sm:w-auto sm:min-w-[330px] sm:max-w-[440px] ${
+      className={`pointer-events-auto relative w-full overflow-hidden rounded-[12px] border bg-surface shadow-[0_10px_28px_rgba(0,82,122,0.12),0_2px_6px_rgba(0,0,0,0.04)] sm:w-auto sm:min-w-[330px] sm:max-w-[440px] ${
         toast.closing ? 'toast-exit' : 'toast-enter'
-      } ${isError ? 'border-error/60' : 'border-hairline'}`}
+      } ${isError ? 'border-danger/60' : 'border-border'}`}
     >
       <div className="flex items-start gap-3 px-4 py-3.5">
         <span
           aria-hidden="true"
           className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
             isError
-              ? 'border-error/25 bg-surface-soft text-error'
-              : 'border-hairline bg-surface-card text-success'
+              ? 'border-danger/25 bg-subtle text-danger'
+              : 'border-border bg-subtle text-success'
           }`}
         >
           {isError ? (
@@ -227,11 +227,11 @@ function ToastItem({
         </span>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[13px] font-semibold leading-[1.35] text-ink">
+          <p className="text-[13px] font-semibold leading-[1.35] text-text-primary">
             {toast.message}
           </p>
           {toast.description && (
-            <p className="tabular-nums mt-0.5 text-[12px] leading-[1.4] text-muted">
+            <p className="tabular-nums mt-0.5 text-[12px] leading-[1.4] text-text-secondary">
               {toast.description}
             </p>
           )}
@@ -241,7 +241,7 @@ function ToastItem({
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss notification"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-muted active:bg-surface-card"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-text-secondary hover:bg-subtle active:bg-border/40"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -254,14 +254,11 @@ function ToastItem({
         </button>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="h-[2px] w-full bg-hairline-soft"
-      >
+      <div aria-hidden="true" className="h-[2px] w-full bg-subtle">
         <div
           style={{ animationDuration: `${toast.durationMs}ms` }}
           className={`toast-progress-bar h-full w-full ${
-            isError ? 'bg-error' : 'bg-ink'
+            isError ? 'bg-danger' : 'bg-primary'
           }`}
         />
       </div>

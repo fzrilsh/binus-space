@@ -92,17 +92,17 @@ export function RoomsPage() {
   return (
     <div>
       <header className="mb-5">
-        <h1 className="font-display text-[26px] leading-[1.2] text-ink sm:text-[32px]">
+        <h1 className="font-display text-[26px] leading-[1.2] text-text-primary sm:text-[32px]">
           Rooms
         </h1>
-        <p className="mt-1 text-[14px] text-muted">
+        <p className="mt-1 text-[14px] text-text-secondary">
           Pick a campus room to view today&apos;s open times and reserve a slot for study or group meetings.
         </p>
       </header>
 
       <section
         aria-label="Room search and filters"
-        className="mb-6 rounded-[12px] border border-hairline bg-surface-soft p-4"
+        className="mb-6 rounded-[12px] border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
       >
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1fr)_165px_145px_205px] lg:gap-3">
           <div className="col-span-2 lg:col-span-1">
@@ -112,7 +112,7 @@ export function RoomsPage() {
             <div className="relative">
               <SearchIcon
                 size={15}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-secondary"
               />
               <input
                 id="room-search"
@@ -120,7 +120,7 @@ export function RoomsPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search room or building..."
-                className="h-11 w-full rounded-[8px] border border-hairline bg-canvas pr-9 pl-9 text-[14px] text-ink placeholder:text-muted lg:h-10"
+                className="h-11 w-full rounded-[8px] border border-border bg-subtle pr-9 pl-9 text-[14px] text-text-primary placeholder:text-text-secondary focus:bg-surface lg:h-10"
               />
               {searchInput && (
                 <button
@@ -130,7 +130,7 @@ export function RoomsPage() {
                     updateFilters({ search: '' });
                   }}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-muted active:bg-surface-card"
+                  className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-text-secondary hover:bg-surface active:bg-subtle"
                 >
                   <CloseIcon size={13} />
                 </button>
@@ -146,7 +146,7 @@ export function RoomsPage() {
               id="filter-building"
               value={filters.building}
               onChange={(e) => updateFilters({ building: e.target.value })}
-              className="h-11 w-full rounded-[8px] border border-hairline bg-canvas px-3 text-[14px] text-ink lg:h-10"
+              className="h-11 w-full rounded-[8px] border border-border bg-surface px-3 text-[14px] text-text-primary lg:h-10"
             >
               <option value="">All buildings</option>
               {availableBuildings.map((building) => (
@@ -179,7 +179,7 @@ export function RoomsPage() {
                 }
               }}
               placeholder="Min. capacity"
-              className="h-11 w-full rounded-[8px] border border-hairline bg-canvas px-3 text-[14px] text-ink placeholder:text-muted lg:h-10"
+              className="h-11 w-full rounded-[8px] border border-border bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-secondary lg:h-10"
             />
           </div>
 
@@ -191,7 +191,7 @@ export function RoomsPage() {
               id="sort-rooms"
               value={filters.sort}
               onChange={(e) => updateFilters({ sort: e.target.value as SortOption })}
-              className="h-11 w-full rounded-[8px] border border-hairline bg-canvas px-3 text-[14px] text-ink lg:h-10"
+              className="h-11 w-full rounded-[8px] border border-border bg-surface px-3 text-[14px] text-text-primary lg:h-10"
             >
               <option value="name-asc">Sort: Name (A–Z)</option>
               <option value="name-desc">Sort: Name (Z–A)</option>
@@ -201,9 +201,9 @@ export function RoomsPage() {
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-col gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3.5 flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[13px] font-medium text-muted">Facilities:</span>
+            <span className="text-[13px] font-medium text-text-secondary">Facilities:</span>
             {availableFacilities.map((facility) => {
               const selected = filters.facilities.includes(facility.toLowerCase());
               return (
@@ -212,10 +212,10 @@ export function RoomsPage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => toggleFacility(facility)}
-                  className={`min-h-[36px] rounded-full border px-3 py-1 text-[13px] font-medium sm:min-h-[32px] ${
+                  className={`min-h-[36px] rounded-full border px-3 py-1 text-[13px] font-semibold transition-colors sm:min-h-[32px] ${
                     selected
-                      ? 'border-primary bg-primary text-on-primary'
-                      : 'border-hairline bg-canvas text-body active:bg-surface-card'
+                      ? 'border-primary-dark bg-primary-dark text-text-inverse'
+                      : 'border-border bg-subtle text-text-primary hover:border-primary'
                   }`}
                 >
                   {formatFacilityLabel(facility)}
@@ -229,14 +229,14 @@ export function RoomsPage() {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="rounded-[6px] px-2 py-1 text-[13px] font-medium text-ink underline underline-offset-2 active:bg-surface-card"
+                className="rounded-[6px] px-2 py-1 text-[13px] font-semibold text-primary-dark underline underline-offset-2 hover:bg-subtle"
               >
                 Clear filters
               </button>
             )}
             <div
               aria-live="polite"
-              className="tabular-nums text-[13px] font-medium text-muted"
+              className="tabular-nums text-[13px] font-medium text-text-secondary"
             >
               {isLoading ? 'Loading rooms...' : roomCountLabel}
             </div>
@@ -252,7 +252,7 @@ export function RoomsPage() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-[248px] animate-pulse rounded-[12px] border border-hairline bg-surface-soft"
+              className="h-[248px] animate-pulse rounded-[12px] border border-border bg-surface"
             />
           ))}
         </div>
@@ -261,16 +261,16 @@ export function RoomsPage() {
       {isError && (
         <div
           role="alert"
-          className="flex flex-col items-center justify-center rounded-[12px] border border-hairline bg-canvas px-6 py-14 text-center"
+          className="flex flex-col items-center justify-center rounded-[12px] border border-border bg-surface px-6 py-14 text-center"
         >
-          <h2 className="text-[18px] font-semibold text-ink">Unable to load rooms</h2>
-          <p className="mt-1 text-[14px] text-muted">
+          <h2 className="text-[18px] font-semibold text-text-primary">Unable to load rooms</h2>
+          <p className="mt-1 text-[14px] text-text-secondary">
             {error instanceof Error ? error.message : 'Something went wrong while fetching room data.'}
           </p>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-4 h-10 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-on-primary active:bg-primary-active"
+            className="mt-4 h-10 rounded-[8px] bg-primary px-5 text-[14px] font-semibold text-text-inverse hover:bg-primary-dark"
           >
             Retry
           </button>
@@ -278,15 +278,15 @@ export function RoomsPage() {
       )}
 
       {!isLoading && !isError && filteredRooms.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-hairline bg-surface-soft px-6 py-14 text-center">
-          <h2 className="text-[18px] font-semibold text-ink">No rooms match your search.</h2>
-          <p className="mt-1 text-[14px] text-muted">
+        <div className="flex flex-col items-center justify-center rounded-[12px] border border-border bg-surface px-6 py-14 text-center">
+          <h2 className="text-[18px] font-semibold text-text-primary">No rooms match your search.</h2>
+          <p className="mt-1 text-[14px] text-text-secondary">
             Try adjusting your search query, building, capacity, or facility filters.
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="mt-4 h-10 rounded-[8px] border border-hairline bg-canvas px-4 text-[14px] font-semibold text-ink active:bg-surface-card"
+            className="mt-4 h-10 rounded-[8px] border border-border bg-surface px-4 text-[14px] font-semibold text-primary-dark hover:bg-subtle"
           >
             Clear filters
           </button>

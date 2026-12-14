@@ -85,7 +85,7 @@ Every package installed in `package.json` and its exact purpose:
 
 ## Technical & UX Decisions
 
-1. **Design System Fidelity (`docs/DESIGN.md`)**: Built directly on the Cal.com-inspired near-monochrome visual system (`#ffffff` canvas, `#f8f9fa` soft surfaces, `#f5f5f5` card headers and class blocks, `#111111` primary CTAs, `#101010` dark toasts/tooltips, `Inter` typography with `tabular-nums`, and restrained 6px chromatic dots strictly for real room-type and availability signals).
+1. **Design System Fidelity (`docs/DESIGN.md`)**: Built on the BINUSMAYA LMS color system (`#0090D1` primary blue navigation, `#00527A` active dark blue highlight, `#F3921F`/`#C96E05` accent orange CTAs and vertical gradient highlight card, `#FFFFFF` cards over `#F5F6F8` subtle page canvas, `#E0E0E0` dividers, `#333333`/`#666666`/`#FFFFFF` typography, `#7CB342` success, and `#D93025` alert/error).
 2. **UX Heuristics & Accessibility (WCAG 2.2 AA)**:
    - *Visibility of System Status*: Live availability pills on room cards, current-time indicator line on today's timeline, live duration summary inside the booking modal, and slide-in/slide-out toast feedback.
    - *Error Prevention & Recovery*: Proactive rule hints (`30 min to 3 hours`, `Max 40 people`), blur/submit-only inline validation synced with `aria-invalid` and `aria-describedby`, disabled `Confirm` when invalid, and destructive confirmation modal focusing the safe `"Keep booking"` action first.

@@ -3,7 +3,15 @@ interface IconProps {
   size?: number;
 }
 
-export function BrandMark({ size = 28 }: { size?: number }) {
+export function BrandMark({
+  size = 28,
+  variant = 'blue',
+}: {
+  size?: number;
+  variant?: 'blue' | 'inverse';
+}) {
+  const bgFill = variant === 'inverse' ? '#FFFFFF' : '#0090D1';
+  const letterFill = variant === 'inverse' ? '#0090D1' : '#FFFFFF';
   return (
     <svg
       width={size}
@@ -13,10 +21,10 @@ export function BrandMark({ size = 28 }: { size?: number }) {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="8" fill="#111111" />
+      <rect width="32" height="32" rx="8" fill={bgFill} />
       <path
         d="M10.5 9h6.2c2.4 0 4 1.3 4 3.4 0 1.4-.7 2.4-1.9 2.9 1.5.5 2.4 1.7 2.4 3.4 0 2.3-1.7 3.8-4.3 3.8h-6.4V9Zm3.2 5.3h2.5c1 0 1.6-.5 1.6-1.4s-.6-1.4-1.6-1.4h-2.5v2.8Zm0 5.7h2.8c1.1 0 1.8-.6 1.8-1.6 0-1-.7-1.6-1.8-1.6h-2.8V20Z"
-        fill="#ffffff"
+        fill={letterFill}
       />
     </svg>
   );
