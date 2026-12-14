@@ -37,11 +37,15 @@ interface RoomTimelineProps {
 interface DragState {
   booking: UserBooking;
   startClientY: number;
-  initialScrollY: number;
+  initialScrollTop: number;
   initialStartMinutes: number;
   durationMinutes: number;
   targetStartMinutes: number;
   activated: boolean;
+}
+
+function getMainScrollTop(): number {
+  return document.getElementById('main-content')?.scrollTop ?? window.scrollY;
 }
 
 interface OpenWindow {
@@ -199,7 +203,7 @@ export function RoomTimeline({
     if (!dragState) return;
 
     const handlePointerMove = (e: globalThis.PointerEvent) => {
-      const scrollDelta = window.scrollY - dragState.initialScrollY;
+      const scrollDelta = getMainScrollTop() - dragState.initialScrollTop;
       const deltaY = e.clientY - dragState.startClientY + scrollDelta;
       const movedEnough = dragState.activated || Math.abs(deltaY) >= 5;
       if (!movedEnough) return;
@@ -307,7 +311,7 @@ export function RoomTimeline({
     setDragState({
       booking,
       startClientY: e.clientY,
-      initialScrollY: window.scrollY,
+      initialScrollTop: getMainScrollTop(),
       initialStartMinutes,
       durationMinutes,
       targetStartMinutes: initialStartMinutes,
@@ -320,7 +324,7 @@ export function RoomTimeline({
       <div>
         <div
           data-testid="sticky-schedule-header"
-          className="mb-3 bg-subtle lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-2"
+          className="mb-3 bg-subtle lg:sticky lg:top-[102px] lg:z-30 lg:-mt-[2px] lg:pt-[2px] lg:pb-2"
         >
           {dateHeader}
         </div>
@@ -347,7 +351,7 @@ export function RoomTimeline({
       {/* Sticky Date Navigator + Date Selector + Available windows */}
       <div
         data-testid="sticky-schedule-header"
-        className="mb-3 space-y-3 bg-subtle lg:sticky lg:top-0 lg:z-30 lg:pt-2 lg:pb-2"
+        className="mb-3 space-y-3 bg-subtle lg:sticky lg:top-[102px] lg:z-30 lg:-mt-[2px] lg:pt-[2px] lg:pb-2"
       >
         {dateHeader}
 

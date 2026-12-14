@@ -44,7 +44,7 @@ export function Sidebar() {
       {/* Desktop & Tablet sticky BINUSMAYA primary blue sidebar */}
       <aside
         aria-label="Primary navigation"
-        className={`relative z-20 hidden shrink-0 flex-col bg-primary text-text-inverse transition-[width] duration-150 md:sticky md:top-0 md:flex md:h-screen ${
+        className={`relative z-20 hidden shrink-0 flex-col bg-primary text-text-inverse transition-[width] duration-150 md:flex md:h-full ${
           collapsed ? 'w-[68px]' : 'w-[236px]'
         }`}
       >
@@ -114,7 +114,7 @@ export function Sidebar() {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.06)] md:hidden"
+        className="order-last z-30 grid shrink-0 grid-cols-3 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.06)] md:hidden"
       >
         <Link
           to="/"

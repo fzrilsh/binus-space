@@ -148,26 +148,31 @@ export function RoomDetailPage() {
 
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 text-[13px] text-text-secondary">
-        <Link to="/rooms" className="text-primary-dark no-underline hover:underline">
-          Rooms
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="font-medium text-text-primary">{room.name}</span>
-      </nav>
+      <div
+        data-testid="sticky-room-header"
+        className="mb-5 bg-subtle lg:sticky lg:top-0 lg:z-40 lg:-mt-7 lg:mb-0 lg:flex lg:h-[104px] lg:flex-col lg:justify-end lg:pt-5 lg:pb-4"
+      >
+        <nav aria-label="Breadcrumb" className="mb-1.5 flex items-center gap-2 text-[13px] text-text-secondary">
+          <Link to="/rooms" className="text-primary-dark no-underline hover:underline">
+            Rooms
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-medium text-text-primary">{room.name}</span>
+        </nav>
 
-      <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-[26px] leading-[1.2] text-text-primary sm:text-[32px]">
-          {room.name}
-        </h1>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-0.5 text-[12px] font-medium text-text-primary">
-          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${TYPE_DOT[room.type]}`} />
-          <span>{formatRoomType(room.type)}</span>
-        </span>
-      </header>
+        <header className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-[26px] leading-[1.2] text-text-primary sm:text-[32px]">
+            {room.name}
+          </h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-0.5 text-[12px] font-medium text-text-primary">
+            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${TYPE_DOT[room.type]}`} />
+            <span>{formatRoomType(room.type)}</span>
+          </span>
+        </header>
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="self-start rounded-[12px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-7">
+        <aside className="self-start rounded-[12px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-[104px]">
           <h2 className="text-[15px] font-semibold text-text-primary">Room info</h2>
 
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] lg:grid-cols-1">
